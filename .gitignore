@@ -1,0 +1,11 @@
+# ===== BACKEND (.NET) =====
+bin/
+obj/
+logs/
+*.user
+.env
+.vs/
+
+# ===== GENERAL =====
+.DS_Store
+Thumbs.db
