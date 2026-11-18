@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <File Path="docker-compose.yml" />
     <Project Path="src/Uploads.Api/Uploads.Api.csproj" />
     <Project Path="src/Uploads.Core/Uploads.Core.csproj" />
     <Project Path="src/Uploads.Infrastructure/Uploads.Infrastructure.csproj" />
