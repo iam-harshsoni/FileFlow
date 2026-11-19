@@ -1,6 +1,26 @@
 @Uploads.Api_HostAddress = http://localhost:5108
 
-GET {{Uploads.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{Uploads.Api_HostAddress}}/api/jobs
+Content-Type: application/json
 
+{
+  "jobNo": "JOB-101",
+  "partyName": "ABC Traders",
+  "files": [
+    {
+      "clientRef": "f1",
+      "fileName": "invoice.pdf",
+      "contentType" : "application/pdf",
+      "sizeBytes" : 2048000,
+      "documentType": "Invoice"
+    },
+    {
+      "clientRef": "f2",
+      "fileName": "virus.exe",
+      "contentType" : "",
+      "sizeBytes" : 150000,
+      "documentType": "PackingList"
+    }
+  ]
+}
 ###
