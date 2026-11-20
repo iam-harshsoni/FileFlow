@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Uploads.Core.Interfaces;
+using Uploads.Infrastructure.Jobs;
 using Uploads.Infrastructure.Persistence;
 using Uploads.Infrastructure.Services;
+using Uploads.Infrastructure.Storage;
 
 namespace Uploads.Infrastructure
 {
@@ -14,7 +16,11 @@ namespace Uploads.Infrastructure
             services.AddDbContext<UploadsDbContext>(o => o.UseNpgsql(connectionString));
 
             services.AddSingleton(TimeProvider.System);
+
             services.AddScoped<IJobService, JobService>();
+            services.AddScoped<IBlobStorage, AzureBlobStorage>();
+            services.AddScoped<IJobQueue, NoOpJobQueue>();
+            services.AddScoped<IDocumentUploadService, DocumentUploadService>();
 
             return services;
         }

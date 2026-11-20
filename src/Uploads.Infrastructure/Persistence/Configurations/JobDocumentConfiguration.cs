@@ -1,8 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Uploads.Core.Entities;
 
 namespace Uploads.Infrastructure.Persistence.Configurations
@@ -17,6 +14,7 @@ namespace Uploads.Infrastructure.Persistence.Configurations
             b.Property(x => x.FileName).IsRequired().HasMaxLength(260);
             b.Property(x => x.ContentType).IsRequired().HasMaxLength(150);
             b.Property(x => x.BlobName).IsRequired().HasMaxLength(200);
+            b.Property(x => x.BlobETag).HasMaxLength(100);
             b.Property(x => x.FailureReason).HasMaxLength(1000);
 
             // Store enums as text. Easy to read in the DB.

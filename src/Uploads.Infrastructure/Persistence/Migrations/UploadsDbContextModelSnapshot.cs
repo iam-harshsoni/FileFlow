@@ -63,6 +63,10 @@ namespace Uploads.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("BatchId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("BlobETag")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("BlobName")
                         .IsRequired()
                         .HasMaxLength(200)

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Uploads.Core.Enums;
+﻿using Uploads.Core.Enums;
 
 namespace Uploads.Core.Entities
 {
@@ -20,7 +17,8 @@ namespace Uploads.Core.Entities
         public DocumentType DocumentType { get; set; }
 
         // Same name in quarantine and clean container: {jobId}/{documentId}
-        public string BlobName { get; set; } = default!; 
+        public string BlobName { get; set; } = default!;
+        public string? BlobETag { get; set; }
 
         public DocumentStatus Status { get; set; } = DocumentStatus.Pending;
         public string? FailureReason { get; set; }
