@@ -1,0 +1,237 @@
+<div class="space-y-5">
+
+    <!-- Drop Zone -->
+    <div (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
+        [class.border-blue-500]="isDragging" [class.bg-blue-50]="isDragging"
+        class="relative rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-5 py-10 text-center transition-colors hover:border-blue-400 hover:bg-blue-50/40">
+
+        <input #fileInput type="file" multiple [accept]="acceptAttribute" (change)="onFileSelection($event)"
+            class="hidden" />
+
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                    d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" />
+            </svg>
+        </div>
+
+        <h4 class="mt-4 text-sm font-semibold text-slate-800">
+            {{ isDragging ? 'Drop files to add them' : 'Drag and drop your files here' }}
+        </h4>
+
+        <p class="mt-1 text-sm text-slate-500">
+            or select files from your computer
+        </p>
+
+        <button type="button" (click)="fileInput.click()"
+            class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L7 9m5-5 5 5" />
+            </svg>
+            Browse Files
+        </button>
+
+        <p class="mt-4 text-xs text-slate-400">
+            Maximum {{ maxFiles }} files · Up to 5 GB per file
+        </p>
+
+        <p class="mt-1 text-xs text-slate-400">
+            Supported: {{ allowedExtensions.join(', ') }}
+        </p>
+
+    </div>
+
+    <!-- Selection Errors -->
+    @if (selectionErrors.length > 0) {
+    <div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
+
+        <div class="flex items-center gap-2 text-sm font-semibold text-amber-800">
+            <span>!</span>
+            Some files could not be added
+        </div>
+
+        <ul class="mt-2 space-y-1 pl-5 text-xs text-amber-700 list-disc">
+            @for (error of selectionErrors; track $index) {
+            <li>{{ error }}</li>
+            }
+        </ul>
+
+    </div>
+    }
+
+    <!-- Selected Files -->
+    @if (selectedFiles.length > 0) {
+
+    <div class="space-y-3">
+
+        <!-- Table Header -->
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+
+            <div>
+                <h4 class="text-sm font-semibold text-slate-800">
+                    Selected Documents
+                    <span class="ml-1 text-slate-400">
+                        ({{ selectedFiles.length }})
+                    </span>
+                </h4>
+
+                <p class="mt-0.5 text-xs text-slate-500">
+                    Assign a document type to each file.
+                </p>
+            </div>
+
+            <button type="button" (click)="clearFiles()"
+                class="self-start text-xs font-medium text-red-600 hover:text-red-700 sm:self-auto">
+                Remove all
+            </button>
+
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+
+            <table class="w-full min-w-[650px] text-left">
+
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            File
+                        </th>
+
+                        <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Size
+                        </th>
+
+                        <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Document Type
+                        </th>
+
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100 bg-white">
+
+                    @for (item of selectedFiles; track item.clientRef) {
+
+                    <tr class="transition hover:bg-slate-50/70">
+
+                        <!-- File Name -->
+                        <td class="px-4 py-3">
+
+                            <div class="flex min-w-0 items-center gap-3">
+
+                                <div
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[10px] font-bold text-blue-700">
+                                    {{ getFileIcon(item.file.name) }}
+                                </div>
+
+                                <div class="min-w-0">
+                                    <p class="max-w-[220px] truncate text-sm font-medium text-slate-800">
+                                        {{ item.file.name }}
+                                    </p>
+
+                                    <p class="text-xs text-slate-400">
+                                        {{ item.file.type || 'Unknown file type' }}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <!-- Size -->
+                        <td class="whitespace-nowrap px-4 py-3 text-sm text-slate-500">
+                            {{ formatFileSize(item.file.size) }}
+                        </td>
+
+                        <!-- Document Type -->
+                        <td class="px-4 py-3">
+
+                            <select [value]="item.documentType ?? ''"
+                                (change)="updateDocumentType(item.clientRef, $any($event.target).value)"
+                                class="w-full max-w-[190px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10">
+
+                                <option value="" disabled>
+                                    Select type
+                                </option>
+
+                                @for (type of documentTypes; track type.value) {
+                                <option [value]="type.value">
+                                    {{ type.label }}
+                                </option>
+                                }
+
+                            </select>
+
+                            @if (item.documentType === null) {
+                            <p class="mt-1 text-xs text-amber-600">
+                                Required
+                            </p>
+                            }
+
+                        </td>
+
+                        <!-- Remove -->
+                        <td class="px-4 py-3 text-right">
+
+                            <button type="button" (click)="removeFile(item.clientRef)"
+                                [attr.aria-label]="'Remove ' + item.file.name"
+                                class="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                        d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                </svg>
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Summary -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-4 py-3">
+
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+                <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12 4 4L19 6" />
+                </svg>
+
+                {{ selectedFiles.length }} file(s) selected
+            </div>
+
+            <p class="text-xs font-medium text-slate-600">
+                Total size: {{ formatFileSize(totalSize) }}
+            </p>
+
+        </div>
+
+        @if (hasUnassignedTypes) {
+        <p class="text-xs text-amber-600">
+            Please assign a document type to every file before submitting.
+        </p>
+        }
+
+    </div>
+
+    } @else {
+
+    <!-- Empty State -->
+    <div class="py-3 text-center">
+        <p class="text-sm text-slate-400">
+            No documents selected yet.
+        </p>
+    </div>
+
+    }
+
+</div>

@@ -1,0 +1,163 @@
+<form class="space-y-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <!-- Page Heading -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <div class="mb-2 flex items-center gap-2 text-xs text-slate-400">
+                <span>Workspace</span>
+                <span>/</span>
+                <span class="text-slate-600">Job Insertion</span>
+            </div>
+
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">
+                Create New Job
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+                Create a new job and attach its supporting documents.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-medium text-slate-500">
+                New Entry
+            </span>
+        </div>
+    </div>
+
+    <!-- Job Details Card -->
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+        <div class="border-b border-slate-100 px-5 py-4 md:px-6">
+            <div class="flex items-center gap-3">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-width="1.7"
+                            d="M8 4h8l4 4v12H4V4h4Zm7 0v5h5M8 13h8M8 17h8" />
+                    </svg>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-900">
+                        Job Information
+                    </h3>
+                    <p class="text-xs text-slate-500">
+                        Enter the basic details for this job.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 md:p-6">
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                <!-- Job Number -->
+                <div>
+                    <label for="jobNumber" class="mb-2 block text-sm font-medium text-slate-700">
+                        Job Number <span class="text-red-500">*</span>
+                    </label>
+
+                    <input id="jobNumber" type="text" placeholder="Enter job number" formControlName="jobNumber"
+                        maxlength="50"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+
+                    <p class="mt-1.5 text-xs text-slate-400">
+                        Enter a unique job reference number.
+                    </p>
+                    @if (showError('jobNumber')) {
+                    <p class="mt-1.5 text-xs text-red-600">Job number is required.</p>
+                    }
+                </div>
+
+                <!-- Party Name -->
+                <div>
+                    <label for="partyName" class="mb-2 block text-sm font-medium text-slate-700">
+                        Party Name <span class="text-red-500">*</span>
+                    </label>
+
+                    <input id="partyName" type="text" placeholder="Enter party name" formControlName="partyName"
+                        maxlength="200"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+
+                    @if (showError('partyName')) {
+                    <p class="mt-1.5 text-xs text-red-600">Party name is required.</p>
+                    }
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Document Upload Card -->
+    <section id="documents" class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+        <div class="border-b border-slate-100 px-5 py-4 md:px-6">
+            <div class="flex items-center gap-3">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-width="1.7" d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" />
+                    </svg>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-900">
+                        Supporting Documents
+                    </h3>
+                    <p class="text-xs text-slate-500">
+                        Attach invoices, packing lists and other documents.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 md:p-6">
+            <!-- Reusable Document Upload Component -->
+            <app-document-upload [maxFiles]="50" [maxFileSizeBytes]="5368709120" [allowedExtensions]="allowedExtensions"
+                (filesChange)="onFilesChanged($event)" />
+
+        </div>
+
+        @if (serverError(); as message) {
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {{ message }}
+        </div>
+        }
+
+        @if (successMessage(); as message) {
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+            role="status">
+            {{ message }}
+        </div>
+        }
+    </section>
+
+    <!-- Footer Actions -->
+    <div class="flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
+
+        <p class="text-xs text-slate-400">
+            {{ submitHint() ?? 'Fields marked with * are required.' }}
+        </p>
+
+        <div class="flex w-full items-center gap-3 sm:w-auto">
+
+            <button type="button" (click)="reset()" [disabled]="isSubmitting()"
+                class="flex-1 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:flex-none">
+                Cancel
+            </button>
+
+            <button type="submit" [disabled]="!canSubmit()"
+                class="flex-1 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 sm:flex-none">
+                <span class="flex items-center justify-center gap-2">
+                    {{ isSubmitting() ? 'Creating job...' : 'Create Job & Upload' }}
+
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </div>
+</form>
