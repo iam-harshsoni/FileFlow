@@ -58,7 +58,9 @@ namespace Uploads.Infrastructure.Services
             foreach (var file in request.Files)
             {
                 var documentId = Guid.NewGuid();
-                var fileName = CleanFileName(file.FileName);
+                var fileName 
+                    = CleanFileName(file.FileName);
+                var blobPrefix = nameof(JobService).Replace("Service", "");
 
                 job.Documents.Add(new JobDocument
                 {
@@ -70,7 +72,7 @@ namespace Uploads.Infrastructure.Services
                         : file.ContentType.Trim(),
                     SizeBytes = file.SizeBytes,
                     DocumentType = file.DocumentType!.Value,
-                    BlobName = $"{jobId}/{documentId}",
+                    BlobName = $"{blobPrefix}/{jobId}/{documentId}/{fileName}",
                     Status = DocumentStatus.Pending,
                     CreatedAtUtc = now
                 });
