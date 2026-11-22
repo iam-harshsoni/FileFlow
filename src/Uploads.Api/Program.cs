@@ -1,7 +1,9 @@
 using Hangfire;
 using Hangfire.PostgreSql;
+using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
+using Uploads.Api.Hubs;
 using Uploads.Api.Middleware;
 using Uploads.Api.Services;
 using Uploads.Core.Interfaces;
@@ -61,6 +63,14 @@ string connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddInfrastructure(connectionString);
 #endregion
 
+// Real-time notification.
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, AppUserIdProvider>();
+builder.Services.AddSingleton<INotificationSender, SignalRNotificationSender>();
+
+// Must be registered before the Hangfire servers, so a broken scanner stops the app before any job runs.
+//builder.Services.AddHostedService<ScannerStartupCheck>();
+
 // Will replace it with YARA. Only in Development, so production can never skip scanning by mistake
 if (builder.Environment.IsDevelopment())
 {
@@ -75,8 +85,9 @@ builder.Services.AddHangfire(config => config
     .UsePostgreSqlStorage(o => o.UseNpgsqlConnection(connectionString))
     .UseFilter(new AutomaticRetryAttribute { Attempts = 5 }));
 
-var workers = builder.Configuration.GetSection(WorkerOptions.SectionName).Get<WorkerOptions>() ?? new WorkerOptions();
 
+// One worker group per queue, so each kind of work can be scaled on its own.
+var workers = builder.Configuration.GetSection(WorkerOptions.SectionName).Get<WorkerOptions>() ?? new WorkerOptions();
 
 builder.Services.AddHangfireServer(o =>
 {
@@ -139,11 +150,9 @@ JobSchedule.Register(
     app.Configuration["Cleanup:TimeZone"] ?? "Asia/Kolkata");
 
 app.UseHttpsRedirection();
-
 app.UseCors();
-
 app.UseAuthorization();
-
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

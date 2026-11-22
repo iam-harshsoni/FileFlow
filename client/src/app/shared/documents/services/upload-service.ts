@@ -1,11 +1,12 @@
-import { HttpErrorResponse }           from '@angular/common/http';
-import { computed, inject, Inject, Injectable, Service, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal, effect } from '@angular/core';
 import { DocumentService } from './document.service';
 import { FileStoreService } from './file-store.service';
 import { NewUpload, UploadItem, UploadState } from '../models/upload.model';
 import { problemMessage } from '../../http/problem-message';
 
 const MAX_ATTEMPTS = 8;
+const AUTO_CLOSE_MS = 5000;
 
   // Same rule as the server: index padded to 6 digits, then Base64.
 const blockId = (index: number) => btoa(String(index).padStart(6, '0'));
@@ -28,15 +29,29 @@ export class UploadService {
 
     readonly items = signal<UploadItem[]>([]);
     readonly doneCount = computed(() => this.items().filter(i => i.state() === 'done').length);
-    private readonly activeCount = computed(
+    readonly activeCount = computed(
         () => this.items().filter(i => !['done', 'failed'].includes(i.state())).length,
     );
     
     constructor() {
         // Ask the browser before the tab is closed while files are still uploading.
         window.addEventListener('beforeunload', event => {
-        if (this.activeCount() > 0) event.preventDefault();
+            if (this.activeCount() > 0) event.preventDefault();
         });
+
+        effect(onCleanup => {
+            const items = this.items();
+            if (items.length === 0 || !items.every(item => item.state() === 'done')) return;
+
+            const timer = setTimeout(() => this.clearFinished(), AUTO_CLOSE_MS);
+
+            // A new file arrives during the countdown: the timer is cancelled.
+            onCleanup(() => clearTimeout(timer));
+        });
+    }
+
+    clearFinished(): void {
+        this.items.update(list => list.filter(item => !['done', 'failed'].includes(item.state())));
     }
 
     // Called right after the job is created. Saves each file in the browser, then uploads it.
