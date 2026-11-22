@@ -6,6 +6,7 @@ import { JobService } from '../../services/job.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { problemMessage } from '../../../../shared/http/problem-message';
+import { UploadService } from '../../../../shared/documents/services/upload-service';
 
 @Component({
     imports    : [DocumentUpload, ReactiveFormsModule],
@@ -17,6 +18,7 @@ export class JobForm {
     private readonly fb             = inject(FormBuilder);
     private readonly jobService     = inject(JobService);
     private readonly documentUpload = viewChild.required(DocumentUpload);
+    private readonly uploads        = inject(UploadService);
 
     readonly allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.xls', '.xlsx', '.csv', '.txt'];
 
@@ -93,11 +95,19 @@ export class JobForm {
                 })),
             });
 
-              // Step 9: the upload engine starts here, using `response` and `documents`.
+            const uploads = response.documents.flatMap(created => {
+                const selected = documents.find(d => d.clientRef === created.clientRef);
+                return selected
+                    ? [{ documentId: created.documentId, fileName: created.fileName, file: selected.file }]
+                    : [];
+            });
+
+            // Not awaited on purpose: the form is free right away, uploads run in the background.
+            void this.uploads.add(uploads);
 
             this.reset();
             this.successMessage.set(
-                `Job ${response.jobNo} created with ${response.documents.length} file(s).`,
+                `Job ${response.jobNo} created. ${uploads.length} file(s) are uploading in the background.`,
             );
         } catch (error) {
             this.serverError.set(problemMessage(error));
