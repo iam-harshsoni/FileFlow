@@ -24,7 +24,7 @@ public class DocumentUploadService : IDocumentUploadService
     private readonly IJobQueue _queue;
     private readonly TimeProvider _time;
     private readonly BlobStorageOptions _blobOptions;
-    private readonly CleanUpOptions _cleanup;
+    private readonly CleanupOptions _cleanup;
 
     public DocumentUploadService(
         UploadsDbContext db,
@@ -33,7 +33,7 @@ public class DocumentUploadService : IDocumentUploadService
         IJobQueue queue,
         TimeProvider time,
         IOptions<BlobStorageOptions> blobOptions,
-        IOptions<CleanUpOptions> cleanup)
+        IOptions<CleanupOptions> cleanup)
     {
         _db = db;
         _currentUser = currentUser;
@@ -137,7 +137,7 @@ public class DocumentUploadService : IDocumentUploadService
     public async Task<List<PendingDocumentDto>> GetPendingAsync(CancellationToken ct)
     {
         var userId = _currentUser.UserId;
-        var since = _time.GetUtcNow().UtcDateTime.AddHours(-_cleanup.QuarentineRetentionHours);
+        var since = _time.GetUtcNow().UtcDateTime.AddHours(-_cleanup.QuarantineRetentionHours);
 
         return await _db.JobDocuments
             .AsNoTracking()
@@ -169,7 +169,7 @@ public class DocumentUploadService : IDocumentUploadService
                 $"This file is {doc.Status}. Please upload it again as a new file.");
 
         var age = _time.GetUtcNow().UtcDateTime - doc.CreatedAtUtc;
-        if (age > TimeSpan.FromHours(_cleanup.QuarentineRetentionHours))
+        if (age > TimeSpan.FromHours(_cleanup.QuarantineRetentionHours))
             throw BusinessRuleException.Conflict(
                 "Upload window has expired. Please upload the file again.");
     }

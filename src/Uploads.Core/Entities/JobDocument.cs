@@ -10,6 +10,7 @@ namespace Uploads.Core.Entities
 
         // One form submit = one batch. SignalR summary is sent per batch.
         public Guid BatchId { get; set; }
+        public DateTime? NotifiedAtUtc { get; set; }
 
         public string FileName { get; set; } = default!;
         public string ContentType { get; set; } = default!;

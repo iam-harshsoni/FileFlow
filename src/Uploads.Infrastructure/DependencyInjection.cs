@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Uploads.Core.Interfaces;
 using Uploads.Infrastructure.Jobs;
+using Uploads.Infrastructure.Notifications;
 using Uploads.Infrastructure.Persistence;
 using Uploads.Infrastructure.Services;
 using Uploads.Infrastructure.Storage;
@@ -18,9 +19,20 @@ namespace Uploads.Infrastructure
             services.AddSingleton(TimeProvider.System);
 
             services.AddScoped<IJobService, JobService>();
-            services.AddScoped<IBlobStorage, AzureBlobStorage>();
-            services.AddScoped<IJobQueue, NoOpJobQueue>();
             services.AddScoped<IDocumentUploadService, DocumentUploadService>();
+            services.AddScoped<IBlobStorage, AzureBlobStorage>();
+
+            // Workers
+            services.AddSingleton<IJobQueue, HangfireJobQueue>();
+            services.AddScoped<DocumentFinisher>();
+            services.AddScoped<VerifyJob>();
+            services.AddScoped<ScanJob>();
+            services.AddScoped<NotifyJob>();
+            services.AddScoped<RecoverySweepJob>();
+            services.AddScoped<QuarantineCleanupJob>();
+            services.AddScoped<OrphanCleanupJob>();
+
+            services.AddSingleton<INotificationSender, LogNotificationSender>();
 
             return services;
         }

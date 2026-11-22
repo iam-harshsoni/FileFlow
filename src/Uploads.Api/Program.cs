@@ -1,3 +1,5 @@
+using Hangfire;
+using Hangfire.PostgreSql;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 using Uploads.Api.Middleware;
@@ -5,6 +7,8 @@ using Uploads.Api.Services;
 using Uploads.Core.Interfaces;
 using Uploads.Core.Options;
 using Uploads.Infrastructure;
+using Uploads.Infrastructure.Jobs;
+using Uploads.Infrastructure.Scanning;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,14 +48,63 @@ builder.Services
     .Validate(o => o.SasMinutes is >= 0 and <= 60, "SasMinutes must be between 1 and 60.");
 
 builder.Services
-    .AddOptions<CleanUpOptions>()
-    .Bind(builder.Configuration.GetSection(CleanUpOptions.SectionName));
+    .AddOptions<CleanupOptions>()
+    .Bind(builder.Configuration.GetSection(CleanupOptions.SectionName));
+
+builder.Services
+    .AddOptions<WorkerOptions>()
+    .Bind(builder.Configuration.GetSection(WorkerOptions.SectionName));
 
 #region DbContextDI
 string connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Database connection string 'Default' is not configured ");
 builder.Services.AddInfrastructure(connectionString);
 #endregion
+
+// Will replace it with YARA. Only in Development, so production can never skip scanning by mistake
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IMalwareScanner, DevAllowAllScanner>();
+}
+
+// Hangfire keeps its jobs in the same postgre database (schema "hangfire")
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(o => o.UseNpgsqlConnection(connectionString))
+    .UseFilter(new AutomaticRetryAttribute { Attempts = 5 }));
+
+var workers = builder.Configuration.GetSection(WorkerOptions.SectionName).Get<WorkerOptions>() ?? new WorkerOptions();
+
+
+builder.Services.AddHangfireServer(o =>
+{
+    o.ServerName = "verify-worker";
+    o.Queues = ["verify"];
+    o.WorkerCount = workers.VerifyWorkers;
+});
+
+builder.Services.AddHangfireServer(o =>
+{
+    o.ServerName = "scan-worker";
+    o.Queues = ["scan"];
+    o.WorkerCount = workers.ScanWorkers;
+});
+
+builder.Services.AddHangfireServer(o =>
+{
+    o.ServerName = "notify-worker";
+    o.Queues = ["notify"];
+    o.WorkerCount = workers.NotifyWorker;
+});
+
+builder.Services.AddHangfireServer(o =>
+{
+    o.ServerName = "maintenance-worker";
+    o.Queues = ["maintenance"];
+    o.WorkerCount = 1;
+});
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -66,9 +119,12 @@ using (var scope = app.Services.CreateScope())
     var storage = scope.ServiceProvider.GetRequiredService<IBlobStorage>();
     await storage.EnsureContainersAsync(CancellationToken.None);
 }
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    app.MapHangfireDashboard("/hangfire");
+
     app.MapOpenApi();
     app.MapScalarApiReference(options =>
     {
@@ -77,6 +133,10 @@ if (app.Environment.IsDevelopment())
             .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
     });
 }
+
+JobSchedule.Register(
+    app.Services.GetRequiredService<IRecurringJobManager>(),
+    app.Configuration["Cleanup:TimeZone"] ?? "Asia/Kolkata");
 
 app.UseHttpsRedirection();
 

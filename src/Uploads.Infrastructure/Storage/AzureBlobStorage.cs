@@ -6,6 +6,7 @@ using Azure.Storage.Blobs.Specialized;
 using Azure.Storage.Sas;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Runtime.CompilerServices;
 using Uploads.Core.Interfaces;
 using Uploads.Core.Options;
 using Uploads.Core.Uploads;
@@ -160,7 +161,8 @@ public class AzureBlobStorage : IBlobStorage
         return new CommittedBlob(props.ContentLength, props.ETag.ToString());
     }
 
-    public async Task<CommittedBlob?> GetBlobInfoAsync(string blobName, CancellationToken ct)
+    // old method, which gets modified below during BackgroundJobs Implementation
+    /*public async Task<CommittedBlob?> GetBlobInfoAsync(string blobName, CancellationToken ct)
     {
         try
         {
@@ -170,6 +172,68 @@ public class AzureBlobStorage : IBlobStorage
         catch (RequestFailedException ex) when (ex.Status == 404)
         {
             return null;
+        }
+    }*/
+
+    public Task<CommittedBlob?> GetBlobInfoAsync(string blobName, CancellationToken ct)
+    {
+        return GetBlobInfoAsync(BlobArea.Quarantine, blobName, ct);
+    }
+
+    private BlobContainerClient Container(BlobArea area)
+    {
+        return _service.GetBlobContainerClient(area == BlobArea.Quarantine ? _options.QuarentineContainer : _options.CleanContainer);
+    }
+
+    public async Task<CommittedBlob?> GetBlobInfoAsync(BlobArea area, string blobName, CancellationToken ct)
+    {
+        try
+        {
+            var props = (await Container(area).GetBlobClient(blobName).GetPropertiesAsync(cancellationToken: ct)).Value;
+            return new CommittedBlob(props.ContentLength, props.ETag.ToString());
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            return null;
+        }
+    }
+
+    public async Task CopyToCleanAsync(string blobName, string sourceETag, long expectedSize, CancellationToken ct)
+    {
+        var source = Container(BlobArea.Quarantine).GetBlobClient(blobName);
+        var target = Container(BlobArea.Clean).GetBlobClient(blobName);
+
+        // The Etag condition: if the quarantine file changed after the scan, the copy fails
+        var copy = await target.StartCopyFromUriAsync(
+            source.Uri,
+            new BlobCopyFromUriOptions
+            {
+                SourceConditions = new BlobRequestConditions { IfMatch = new ETag(sourceETag) }
+            },
+            ct);
+        await copy.WaitForCompletionAsync(ct);
+
+        var props = (await target.GetPropertiesAsync(cancellationToken: ct)).Value;
+        if (props.ContentLength != expectedSize)
+        {
+            await target.DeleteIfExistsAsync(cancellationToken: ct);
+            throw new InvalidOperationException($"Copied size does not match for {blobName}. ");
+        }
+
+    }
+
+    public Task DeleteAsync(BlobArea area, string blobName, CancellationToken ct)
+    {
+        return Container(area).DeleteBlobIfExistsAsync(blobName, cancellationToken: ct);
+    }
+
+    public async IAsyncEnumerable<IReadOnlyList<StoredBlob>> ListPagesAsync(BlobArea area, [EnumeratorCancellation] CancellationToken ct)
+    {
+        await foreach (var page in Container(area).GetBlobsAsync(cancellationToken: ct).AsPages(pageSizeHint: 200))
+        {
+            yield return page.Values
+                .Select(b => new StoredBlob(b.Name, b.Properties.LastModified!.Value.UtcDateTime))
+                .ToList();
         }
     }
 
