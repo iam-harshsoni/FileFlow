@@ -4,14 +4,14 @@ using Uploads.Core.Interfaces;
 
 namespace Uploads.Api.Services;
 
-public class SignalRNotificationSender : INotificationSender
+public class SignalRNotificationSender: INotificationSender
 {
     private readonly IHubContext<NotificationHub> _hub;
     private readonly ILogger<SignalRNotificationSender> _logger;
 
     public SignalRNotificationSender(IHubContext<NotificationHub> hub, ILogger<SignalRNotificationSender> logger)
     {
-        _hub = hub;
+        _hub    = hub;
         _logger = logger;
     }
 

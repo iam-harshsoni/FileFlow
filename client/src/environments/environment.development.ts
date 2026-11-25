@@ -1,5 +1,5 @@
 export const environment = {
     production: false,
-    apiUrl    : 'https://localhost:7055/api',
-    hubUrl    : 'https://localhost:7055/hubs/notifications'
+    apiUrl: '/api',
+    hubUrl: '/hubs/notifications'
 };

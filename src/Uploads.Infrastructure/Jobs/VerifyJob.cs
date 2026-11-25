@@ -27,7 +27,10 @@ public class VerifyJob
     {
         var doc = await _db.JobDocuments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == documentId);
 
-        if (doc is null || doc.Status != DocumentStatus.Uploaded) return;
+        if (doc is null || doc.Status != DocumentStatus.Uploaded)
+        {
+            return;
+        }
 
         var blob = await _blobs.GetBlobInfoAsync(BlobArea.Quarantine, doc.BlobName, ct);
 
@@ -39,7 +42,11 @@ public class VerifyJob
 
         if (problem is not null)
         {
-            await _finisher.FinishAsync(documentId, DocumentStatuses.Processing, DocumentStatus.Failed, $"{problem} Please upload it again", ct);
+            await _finisher.FinishAsync(
+                documentId,
+                DocumentStatuses.Processing,
+                DocumentStatus.Failed,
+                $"{problem} Please upload it again", ct);
         }
 
         _queue.EnqueueScan(doc.Id);

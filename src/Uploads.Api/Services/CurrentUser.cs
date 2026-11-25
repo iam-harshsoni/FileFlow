@@ -3,7 +3,7 @@ using Uploads.Core.Interfaces;
 
 namespace Uploads.Api.Services
 {
-    public class CurrentUser : ICurrentUser
+    public class CurrentUser: ICurrentUser
     {
         private readonly IHttpContextAccessor _accessor;
         private readonly IHostEnvironment _env;
@@ -11,7 +11,7 @@ namespace Uploads.Api.Services
         public CurrentUser(IHttpContextAccessor accessor, IHostEnvironment env)
         {
             _accessor = accessor;
-            _env = env;
+            _env      = env;
         }
 
         public string UserId
@@ -24,7 +24,7 @@ namespace Uploads.Api.Services
                     return id;
                 }
 
-                // Auth is not part of this feature yet. Dev fallback only.
+                  // Auth is not part of this feature yet. Dev fallback only.
                 if (_env.IsDevelopment())
                 {
                     return "dev-user";

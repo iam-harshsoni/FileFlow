@@ -1,27 +1,16 @@
 ﻿namespace Uploads.Core.Extensions
 {
-    public class BusinessRuleException : Exception
+    public class BusinessRuleException: Exception
     {
         public int StatusCode { get; }
 
-        private BusinessRuleException(string message, int statusCude) : base(message)
+        private BusinessRuleException(string message, int statusCude): base(message)
         {
             StatusCode = statusCude;
         }
 
-        public static BusinessRuleException BadRequest(string message)
-        {
-            return new BusinessRuleException(message, 400);
-        }
-
-        public static BusinessRuleException NotFound(string message)
-        {
-            return new BusinessRuleException(message, 404);
-        }
-
-        public static BusinessRuleException Conflict(string message)
-        {
-            return new BusinessRuleException(message, 409);
-        }
+        public static BusinessRuleException BadRequest(string message) => new BusinessRuleException (message, 400);
+        public static BusinessRuleException NotFound(string message)   => new BusinessRuleException (message, 404);
+        public static BusinessRuleException Conflict(string message)   => new BusinessRuleException (message, 409);
     }
 }

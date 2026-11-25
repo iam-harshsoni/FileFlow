@@ -1,4 +1,5 @@
-﻿using Azure;
+﻿using Amazon.S3.Model;
+using Azure;
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
@@ -45,9 +46,11 @@ public class AzureBlobStorage : IBlobStorage
     {
         try
         {
-            foreach (var name in new[] { _options.QuarentineContainer, _options.CleanContainer })
+            var containerNames = new List<string> { _options.QuarentineContainer, _options.CleanContainer };
+            foreach (var name in containerNames)
             {
-                await _service.GetBlobContainerClient(name)
+                await _service
+                    .GetBlobContainerClient(name)
                     .CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: ct);
             }
         }
@@ -74,10 +77,10 @@ public class AzureBlobStorage : IBlobStorage
         {
             new()
             {
-                AllowedOrigins = string.Join(",", allowedOrigins),
-                AllowedMethods = "GET,PUT,OPTIONS",
-                AllowedHeaders = "*",
-                ExposedHeaders = "*",
+                AllowedOrigins  = string.Join(",", allowedOrigins),
+                AllowedMethods  = "GET,PUT,OPTIONS",
+                AllowedHeaders  = "*",
+                ExposedHeaders  = "*",
                 MaxAgeInSeconds = 3600
             }
         };
@@ -98,11 +101,11 @@ public class AzureBlobStorage : IBlobStorage
             BlobContainerName = container.Name,
             BlobName = blobName,
             Resource = "b",
-            StartsOn = now.AddMinutes(-5),   // small clock skew allowance
+            StartsOn = now.AddMinutes(-5), // small clock skew allowance
             ExpiresOn = expires,
             Protocol = _useIdentity ? SasProtocol.Https : SasProtocol.HttpsAndHttp
         };
-        sas.SetPermissions(BlobSasPermissions.Write);   // write only
+        sas.SetPermissions(BlobSasPermissions.Write);  // write only
 
         Uri url;
         if (_useIdentity)
@@ -133,7 +136,9 @@ public class AzureBlobStorage : IBlobStorage
             foreach (var block in list.UncommittedBlocks)
             {
                 if (BlockMath.TryParseBlockId(block.Name, out var index))
+                {
                     result[index] = block.Size;
+                }
             }
         }
         catch (RequestFailedException ex) when (ex.Status == 404)
@@ -182,7 +187,10 @@ public class AzureBlobStorage : IBlobStorage
 
     private BlobContainerClient Container(BlobArea area)
     {
-        return _service.GetBlobContainerClient(area == BlobArea.Quarantine ? _options.QuarentineContainer : _options.CleanContainer);
+        return _service.GetBlobContainerClient(
+            area == BlobArea.Quarantine
+                ? _options.QuarentineContainer
+                : _options.CleanContainer);
     }
 
     public async Task<CommittedBlob?> GetBlobInfoAsync(BlobArea area, string blobName, CancellationToken ct)
@@ -237,8 +245,10 @@ public class AzureBlobStorage : IBlobStorage
         }
     }
 
-    private BlockBlobClient QuarantineBlob(string blobName) =>
-        _service.GetBlobContainerClient(_options.QuarentineContainer).GetBlockBlobClient(blobName);
+    private BlockBlobClient QuarantineBlob(string blobName)
+    {
+        return _service.GetBlobContainerClient(_options.QuarentineContainer).GetBlockBlobClient(blobName);
+    }
 
     // Delegation key is cached. Asking Azure AD on every request would be slow.
     private async Task<UserDelegationKey> GetDelegationKeyAsync(DateTimeOffset now, CancellationToken ct)
@@ -251,10 +261,11 @@ public class AzureBlobStorage : IBlobStorage
         try
         {
             if (_delegationKey is not null && _delegationKey.SignedExpiresOn > needUntil)
+            {
                 return _delegationKey;
+            }
 
-            _delegationKey = (await _service.GetUserDelegationKeyAsync(
-                now.AddMinutes(-5), now.AddHours(1), ct)).Value;
+            _delegationKey = (await _service.GetUserDelegationKeyAsync(now.AddMinutes(-5), now.AddHours(1), ct)).Value;
             return _delegationKey;
         }
         finally

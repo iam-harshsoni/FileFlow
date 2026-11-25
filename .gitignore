@@ -9,3 +9,4 @@ logs/
 # ===== GENERAL =====
 .DS_Store
 Thumbs.db
+ngrok.yml

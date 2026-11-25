@@ -30,7 +30,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 var origins = builder.Configuration.GetSection("AllowedOrigins").Get<string?[]>() ?? [];
 builder.Services.AddCors(o =>
     o.AddDefaultPolicy(p => p
-        .WithOrigins(origins)
+        .WithOrigins(origins!)
         .AllowAnyHeader()
         .AllowAnyMethod()
         .AllowCredentials()));
@@ -49,13 +49,9 @@ builder.Services
     .Validate(o => o.BlockSizeBytes is >= 1_048_576 and <= 104_857_600, "BlobSizeBytes must be between 1 MB and 100 MB.")
     .Validate(o => o.SasMinutes is >= 0 and <= 60, "SasMinutes must be between 1 and 60.");
 
-builder.Services
-    .AddOptions<CleanupOptions>()
-    .Bind(builder.Configuration.GetSection(CleanupOptions.SectionName));
-
-builder.Services
-    .AddOptions<WorkerOptions>()
-    .Bind(builder.Configuration.GetSection(WorkerOptions.SectionName));
+// These are the configurations for Workers
+builder.Services.AddOptions<CleanupOptions>().Bind(builder.Configuration.GetSection(CleanupOptions.SectionName));
+builder.Services.AddOptions<WorkerOptions>().Bind(builder.Configuration.GetSection(WorkerOptions.SectionName));
 
 #region DbContextDI
 string connectionString = builder.Configuration.GetConnectionString("Default")

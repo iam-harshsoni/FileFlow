@@ -5,7 +5,7 @@ namespace Uploads.Infrastructure.Persistence
 {
     public class UploadsDbContext(DbContextOptions options) : DbContext(options)
     {
-        public DbSet<Job> Jobs => Set<Job>();
+        public DbSet<Job> Jobs                 => Set<Job>();
         public DbSet<JobDocument> JobDocuments => Set<JobDocument>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -15,9 +15,12 @@ public static class BlockMath
     public static long ExpectedBlockSize(long sizeBytes, int blockSize, int index)
     {
         var count = BlockCount(sizeBytes, blockSize);
-        return (index < count - 1)
+
+        var size = (index < count - 1)
             ? blockSize
             : sizeBytes - ((long)blockSize * (count - 1));
+
+        return size;
     }
 
     // All block ids of one blob must have the same length, so we pad to 6 digits.

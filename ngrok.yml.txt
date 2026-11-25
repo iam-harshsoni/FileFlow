@@ -1,0 +1,12 @@
+version: "2"
+
+authtoken: 3MaEJndxSVB90TVLrmMtvl5ZIiX_2cdpxTmmd1ndra9PRDoVt
+
+tunnels:
+  angular:
+    proto: http
+    addr: host.docker.internal:4200
+
+  dotnet:
+    proto: http
+    addr: host.docker.internal:7055
