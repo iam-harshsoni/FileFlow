@@ -47,6 +47,8 @@ public class VerifyJob
                 DocumentStatuses.Processing,
                 DocumentStatus.Failed,
                 $"{problem} Please upload it again", ct);
+
+            return;
         }
 
         _queue.EnqueueScan(doc.Id);
