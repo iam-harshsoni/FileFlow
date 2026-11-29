@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { CreateJobRequest, CreateJobResponse, DocumentViewResponse, JobDetailsResponse, JobQueryParameters, ListJobResponse, UpdateJobRequest, UpdateJobResponse } from '../models/job.model';
 import { firstValueFrom } from 'rxjs';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'

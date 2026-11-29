@@ -1,7 +1,7 @@
 import { Injectable, Service, signal }              from '@angular/core';
 import { BatchSummary }                             from '../models/batch-summary.mode';
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
-import { environment }                              from '../../../../environments/environment.development';
+import { environment }                              from '../../../../environments/environment';
 
 export interface Toast {
     id     : number;

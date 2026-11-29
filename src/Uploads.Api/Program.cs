@@ -39,7 +39,12 @@ builder.Services.AddCors(o =>
 builder.Services
     .AddOptions<UploadOptions>()
     .Bind(builder.Configuration.GetSection(UploadOptions.SectionName))
-    .Validate(x => x.MaxFileSizeBytes > 0 && x.AllowedExtensions.Length > 0, "Upload settings are invalid")
+    .Validate(
+        x => x.MaxFileSizeBytes > 0,
+        $"Invalid MaxFileSizeBytes: configuration value must be greater than zero")
+    .Validate(
+        x => x.AllowedExtensions is { Length: > 0 },
+        "AllowedExtensions must contain at least one extension")
     .ValidateOnStart();
 
 builder.Services
