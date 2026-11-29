@@ -23,4 +23,6 @@ namespace Uploads.Core.Contracts.Documents
         string ContetType,
         long SizeBytes,
         DocumentStatus Status);
+
+    public record DocumentViewResponseDto(string Url, DateTime ExpiresAtUtc);
 }

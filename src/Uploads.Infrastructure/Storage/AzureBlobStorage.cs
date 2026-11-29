@@ -244,6 +244,44 @@ public class AzureBlobStorage : IBlobStorage
         }
     }
 
+    public async Task<DownloadSas> CreateDownloadSasAsync(BlobArea Area, string BlobName, TimeSpan Validity, CancellationToken ct)
+    {
+        var container = Container(Area);
+        var blob = container.GetBlobClient(BlobName);
+        var now = _time.GetUtcNow();
+        var expires = now.Add(Validity);
+
+        var sas = new BlobSasBuilder
+        {
+            BlobContainerName = container.Name,
+            BlobName = BlobName,
+            Resource = "b",
+            StartsOn = now.AddMinutes(-5),
+            ExpiresOn = expires,
+            Protocol = SasProtocol.HttpsAndHttp
+        };
+
+        sas.SetPermissions(BlobSasPermissions.Read);
+
+        Uri url;
+
+        if (_useIdentity)
+        {
+            var key = await GetDelegationKeyAsync(now, ct);
+            url = new BlobUriBuilder(blob.Uri)
+            {
+                Sas = sas.ToSasQueryParameters(key, _service.AccountName)
+            }.ToUri();
+
+        }
+        else
+        {
+            url = blob.GenerateSasUri(sas);
+        }
+
+        return new DownloadSas(url, expires.UtcDateTime);
+    }
+
     private BlockBlobClient QuarantineBlob(string blobName)
     {
         return _service.GetBlobContainerClient(_options.QuarentineContainer).GetBlockBlobClient(blobName);

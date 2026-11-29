@@ -6,6 +6,8 @@ public record CommittedBlob(long SizeBytes, string ETag);
 
 public record StoredBlob(string Name, DateTime LastModifiedUtc);
 
+public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);
+
 public enum BlobArea { Quarantine, Clean };
 
 public interface IBlobStorage
@@ -32,4 +34,6 @@ public interface IBlobStorage
     Task DeleteAsync(BlobArea area, string blobName, CancellationToken ct);
 
     IAsyncEnumerable<IReadOnlyList<StoredBlob>> ListPagesAsync(BlobArea area, CancellationToken ct);
+
+    Task<DownloadSas> CreateDownloadSasAsync(BlobArea area, string blobName, TimeSpan time, CancellationToken ct);
 }

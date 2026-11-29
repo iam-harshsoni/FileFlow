@@ -3,25 +3,61 @@
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
             <div class="mb-2 flex items-center gap-2 text-xs text-slate-400">
+                <a routerLink="/jobs"><svg width="15" fill="#000000" version="1.1" id="Capa_1"
+                        xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                        viewBox="0 0 26.676 26.676" xml:space="preserve">
+                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                        <g id="SVGRepo_iconCarrier">
+                            <!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+                            <g>
+                                <path
+                                    d="M26.105,21.891c-0.229,0-0.439-0.131-0.529-0.346l0,0c-0.066-0.156-1.716-3.857-7.885-4.59 c-1.285-0.156-2.824-0.236-4.693-0.25v4.613c0,0.213-0.115,0.406-0.304,0.508c-0.188,0.098-0.413,0.084-0.588-0.033L0.254,13.815 C0.094,13.708,0,13.528,0,13.339c0-0.191,0.094-0.365,0.254-0.477l11.857-7.979c0.175-0.121,0.398-0.129,0.588-0.029 c0.19,0.102,0.303,0.295,0.303,0.502v4.293c2.578,0.336,13.674,2.33,13.674,11.674c0,0.271-0.191,0.508-0.459,0.562 C26.18,21.891,26.141,21.891,26.105,21.891z">
+                                </path>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                                <g> </g>
+                            </g>
+                        </g>
+                    </svg></a>
+
                 <span>Workspace</span>
                 <span>/</span>
+                <a routerLink="/jobs">Jobs</a>/
                 <span class="text-slate-600">Job Insertion</span>
             </div>
 
             <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                Create New Job
+                {{ isEditMode() ? 'Update Job' : 'Create New Job' }}
             </h2>
 
             <p class="mt-1 text-sm text-slate-500">
-                Create a new job and attach its supporting documents.
+                {{ isEditMode()
+                ? 'Update job information and manage supporting documents.'
+                : 'Create a new job and attach its supporting documents.' }}
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-            <span class="text-xs font-medium text-slate-500">
-                New Entry
-            </span>
+        <div class="flex items-center gap-3">
+            <a routerLink="/jobs/new"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Create New Job
+            </a>
         </div>
     </div>
 
@@ -59,7 +95,7 @@
                     </label>
 
                     <input id="jobNumber" type="text" placeholder="Enter job number" formControlName="jobNumber"
-                        maxlength="50"
+                        [readonly]="isEditMode()" maxlength="50"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
 
                     <p class="mt-1.5 text-xs text-slate-400">
@@ -84,11 +120,63 @@
                     <p class="mt-1.5 text-xs text-red-600">Party name is required.</p>
                     }
                 </div>
-
             </div>
-
         </div>
     </section>
+
+
+    @if (isEditMode()) {
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+        <div class="border-b border-slate-100 px-5 py-4 md:px-6">
+            <h3 class="text-sm font-semibold text-slate-900">
+                Existing Documents
+            </h3>
+            <p class="text-xs text-slate-500">
+                View or delete documents attached to this job.
+            </p>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            @for (doc of existingDocuments(); track doc.documentId) {
+            <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-slate-800">
+                        {{ doc.fileName }}
+                    </p>
+
+                    <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span>{{ doc.documentType }}</span>
+                        <span>·</span>
+                        <span>{{ doc.status }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" (click)="viewDocument(doc)"
+                        [disabled]="doc.status !== 'Clean' || viewingDocumentId() === doc.documentId"
+                        class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
+
+                        {{ viewingDocumentId() === doc.documentId ? 'Opening...' : 'View' }}
+                    </button>
+
+                    <button type="button" (click)="deleteDocument(doc)"
+                        [disabled]="deletingDocumentId() !== null || ['Pending', 'Uploading', 'Uploaded', 'Scanning'].includes(doc.status)"
+                        class="rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40">
+
+                        {{ deletingDocumentId() === doc.documentId ? 'Deleting...' : 'Delete' }}
+                    </button>
+                </div>
+            </div>
+            } @empty {
+            <p class="px-5 py-8 text-center text-sm text-slate-500">
+                No documents available.
+            </p>
+            }
+        </div>
+    </section>
+    }
 
     <!-- Document Upload Card -->
     <section id="documents" class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -150,7 +238,11 @@
             <button type="submit" [disabled]="!canSubmit()"
                 class="flex-1 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 sm:flex-none">
                 <span class="flex items-center justify-center gap-2">
-                    {{ isSubmitting() ? 'Creating job...' : 'Create Job & Upload' }}
+                    @if (isSubmitting()) {
+                    {{ isEditMode() ? 'Updating job...' : 'Creating job...' }}
+                    } @else {
+                    {{ isEditMode() ? 'Update Job' : 'Create Job & Upload' }}
+                    }
 
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

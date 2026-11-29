@@ -4,7 +4,7 @@ export const routes: Routes = [
     {
         path:'',
         pathMatch: 'full',
-        redirectTo: 'jobs/new',
+        redirectTo: 'jobs',
     },
     {
         path: 'jobs',
@@ -14,6 +14,6 @@ export const routes: Routes = [
     },
     {
         path: '**',
-        redirectTo: 'jobs/new'
+        redirectTo: 'jobs'
     }
 ];

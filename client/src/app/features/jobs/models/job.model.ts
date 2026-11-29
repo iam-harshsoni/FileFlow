@@ -50,6 +50,14 @@ export interface ListJobResponse {
 
 export interface UpdateJobRequest {
     partyName: string;
+    files    : CreateJobFileRequest[];
+}
+
+export interface UpdateJobResponse {
+	jobId    : string;
+	jobNo    : string;
+	batchId  : string;
+	documents: CreatedDocument[];
 }
 
 export interface JobDetailsResponse {
@@ -69,5 +77,5 @@ export interface JobDocumentResponse{
 
 export interface DocumentViewResponse {
     url: string;
-    expiresAt: string;
+    expiresAtUtc: string;
 }

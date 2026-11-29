@@ -20,6 +20,7 @@ namespace Uploads.Infrastructure
 
             services.AddScoped<IJobService, JobService>();
             services.AddScoped<IDocumentUploadService, DocumentUploadService>();
+            services.AddScoped<IDocumentManagementService, DocumentManagementService>();
             services.AddScoped<IBlobStorage, AzureBlobStorage>();
 
             // Workers

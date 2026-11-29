@@ -17,6 +17,7 @@ const AUTO_CLOSE_MS = 10000;
 
 export class NotificationService {
     readonly toasts = signal<Toast[]>([]);
+    readonly batchCompleted = signal<BatchSummary | null>(null);
 
     private nextId = 1;
 
@@ -27,7 +28,10 @@ export class NotificationService {
 
       // Call once when the app starts.
     async start(): Promise<void> {
-        this.connection.on('batchCompleted', (summary: BatchSummary) => this.show(summary));
+        this.connection.on('batchCompleted', (summary: BatchSummary) => {
+            this.batchCompleted.set(summary);
+            this.show(summary);
+        });
 
           // Automatic reconnect gave up. Keep trying.
         this.connection.onclose(() => setTimeout(() => void this.connect(), RETRY_MS));
