@@ -11,7 +11,7 @@ using Uploads.Infrastructure.Persistence;
 
 namespace Uploads.Infrastructure.Services
 {
-    public class JobService: IJobService
+    public class JobService : IJobService
     {
         private readonly UploadsDbContext _db;
         private readonly ICurrentUser _currentUser;
@@ -21,16 +21,38 @@ namespace Uploads.Infrastructure.Services
 
         public JobService(UploadsDbContext db, ICurrentUser currentUser, TimeProvider time, IOptions<UploadOptions> options)
         {
-            _db                = db;
-            _currentUser       = currentUser;
-            _time              = time;
-            _options           = options.Value;
+            _db = db;
+            _currentUser = currentUser;
+            _time = time;
+            _options = options.Value;
             _allowedExtensions = new HashSet<string>(_options.AllowedExtensions, StringComparer.OrdinalIgnoreCase);
+        }
+
+        public async Task<List<ListJobResponseDto>> GetAllJobsAsync(JobQueryParameters query, CancellationToken ct)
+        {
+            var q = _db.Jobs.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrEmpty(query.Search))
+            {
+                var search = query.Search.Trim();
+                q = q.Where(x => x.JobNo.Contains(search) || x.PartyName.Contains(search));
+            }
+
+            var list = await q
+                .OrderByDescending(x => x.CreatedAtUtc)
+                .Select(x => new ListJobResponseDto(
+                    x.Id,
+                    x.JobNo,
+                    x.PartyName,
+                    x.Documents.Count))
+                .ToListAsync(ct);
+
+            return list;
         }
 
         public async Task<CreateJobResponseDto> CreateAsync(CreateJobRequestDto request, CancellationToken ct)
         {
-            var jobNo     = request.JobNo.Trim();
+            var jobNo = request.JobNo.Trim();
             var partyName = request.PartyName.Trim();
 
             ValidateFiles(request.Files);
@@ -40,16 +62,16 @@ namespace Uploads.Infrastructure.Services
                 throw JobNoExists(jobNo);
             }
 
-            var now     = _time.GetUtcNow().UtcDateTime;
-            var jobId   = Guid.NewGuid();
+            var now = _time.GetUtcNow().UtcDateTime;
+            var jobId = Guid.NewGuid();
             var batchId = Guid.NewGuid();
 
             var job = new Job
             {
-                Id              = jobId,
-                JobNo           = jobNo,
-                PartyName       = partyName,
-                CreatedAtUtc    = now,
+                Id = jobId,
+                JobNo = jobNo,
+                PartyName = partyName,
+                CreatedAtUtc = now,
                 CreatedByUserId = _currentUser.UserId
             };
 
@@ -58,22 +80,22 @@ namespace Uploads.Infrastructure.Services
             foreach (var file in request.Files)
             {
                 var documentId = Guid.NewGuid();
-                var fileName 
-                               =  CleanFileName(file.FileName);
+                var fileName
+                               = CleanFileName(file.FileName);
                 var blobPrefix = nameof(JobService).Replace("Service", "");
 
                 job.Documents.Add(new JobDocument
                 {
-                    Id          = documentId,
-                    BatchId     = batchId,
-                    FileName    = fileName,
+                    Id = documentId,
+                    BatchId = batchId,
+                    FileName = fileName,
                     ContentType = string.IsNullOrWhiteSpace(file.ContentType)
                         ? "application/octet-stream"
-                        :  file.ContentType.Trim(),
-                    SizeBytes    = file.SizeBytes,
+                        : file.ContentType.Trim(),
+                    SizeBytes = file.SizeBytes,
                     DocumentType = file.DocumentType!.Value,
-                    BlobName     = $"{blobPrefix}/{jobId}/{documentId}/{fileName}",
-                    Status       = DocumentStatus.Pending,
+                    BlobName = $"{blobPrefix}/{jobId}/{documentId}/{fileName}",
+                    Status = DocumentStatus.Pending,
                     CreatedAtUtc = now
                 });
 
@@ -87,7 +109,7 @@ namespace Uploads.Infrastructure.Services
             }
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
             {
-                  // Two users saved the same JobNo at the same time.
+                // Two users saved the same JobNo at the same time.
                 throw JobNoExists(jobNo);
             }
 
@@ -129,12 +151,12 @@ namespace Uploads.Infrastructure.Services
             }
         }
 
-          // Remove any folder path and control characters sent by the client.
+        // Remove any folder path and control characters sent by the client.
         private static string CleanFileName(string name)
         {
             var normalized = name.Replace('\\', '/');
-            var clean      = Path.GetFileName(normalized).Trim();
-            
+            var clean = Path.GetFileName(normalized).Trim();
+
             return new string(clean.Where(c => !char.IsControl(c)).ToArray());
         }
 

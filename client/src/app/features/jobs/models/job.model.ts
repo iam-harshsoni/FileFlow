@@ -1,4 +1,4 @@
-export type DocumentStatus = 
+export type DocumentStatus =
 	| 'Pending'
 	| 'Uploading'
 	| 'Uploaded'
@@ -7,7 +7,6 @@ export type DocumentStatus =
 	| 'Infected'
 	| 'Failed'
 	| 'Expired';
-
 
 export interface CreateJobFileRequest {
 	clientRef   : string;
@@ -36,4 +35,39 @@ export interface CreateJobResponse {
 	jobNo    : string;
 	batchId  : string;
 	documents: CreatedDocument[];
+}
+
+export interface JobQueryParameters{
+    search: string
+}
+
+export interface ListJobResponse {
+	id         : string;
+	jobNo         : string;
+	partyName     : string;
+	totalDocuments: number;
+}
+
+export interface UpdateJobRequest {
+    partyName: string;
+}
+
+export interface JobDetailsResponse {
+  jobId: string,
+  jobNo: string,
+  partyName: string,
+  documents: JobDocumentResponse[];
+}
+
+export interface JobDocumentResponse{
+  documentId: string,
+  fileName: string,
+  documentType: string,
+  sizeBytes: number,
+  status: DocumentStatus
+}
+
+export interface DocumentViewResponse {
+    url: string;
+    expiresAt: string;
 }

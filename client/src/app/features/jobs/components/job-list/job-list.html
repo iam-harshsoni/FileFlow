@@ -1,0 +1,196 @@
+<div class="space-y-6">
+    <!-- Page Heading -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <div class="mb-2 flex items-center gap-2 text-xs text-slate-400">
+                <span>Workspace</span>
+                <span>/</span>
+                <span class="text-slate-600">Jobs</span>
+            </div>
+
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">
+                Jobs
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+                View, search and manage all created jobs and their attached documents.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a routerLink="/jobs/new"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Create New Job
+            </a>
+        </div>
+    </div>
+
+    <!-- Jobs Directory Card -->
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <!-- Card Header & Search Toolbar -->
+        <div
+            class="flex flex-col justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center md:px-6">
+            <div class="flex items-center gap-3">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-width="1.7"
+                            d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-semibold text-slate-900">
+                            All Jobs
+                        </h3>
+                        @if (!isLoading()) {
+                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                            {{ totalJobs() }}
+                        </span>
+                        }
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Search by job number or party name.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Search Input & Refresh -->
+            <div class="flex w-full items-center gap-2 sm:w-auto">
+                <div class="relative flex-1 sm:w-72">
+                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
+                    </svg>
+
+                    <input type="text" [formControl]="searchControl" placeholder="Search job no. or party..."
+                        class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-8 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+
+                    @if (hasActiveQuery()) {
+                    <button type="button" (click)="clearSearch()" aria-label="Clear search"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    }
+                </div>
+
+                <button type="button" (click)="loadJobs()" [disabled]="isLoading()" title="Refresh list"
+                    class="inline-flex h-9.5 w-9.5 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-50">
+                    <svg class="h-4 w-4" [class.animate-spin]="isLoading()" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M4 4v5h5M20 20v-5h-5M5.64 15A8 8 0 0 0 19 13M18.36 9A8 8 0 0 0 5 11" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Server Error Banner -->
+        @if (serverError(); as message) {
+        <div class="border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700 md:px-6" role="alert">
+            <div class="flex items-center justify-between gap-4">
+                <span>{{ message }}</span>
+                <button type="button" (click)="loadJobs()" class="text-xs font-semibold underline hover:text-red-800">
+                    Retry
+                </button>
+            </div>
+        </div>
+        }
+
+        <!-- Loading State -->
+        @if (isLoading() && jobs().length === 0) {
+        <div class="divide-y divide-slate-100">
+            @for (row of [1, 2, 3, 4, 5]; track row) {
+            <div class="flex items-center justify-between px-5 py-4 md:px-6">
+                <div class="space-y-2">
+                    <div class="h-4 w-32 animate-pulse rounded bg-slate-200"></div>
+                    <div class="h-3 w-48 animate-pulse rounded bg-slate-100"></div>
+                </div>
+                <div class="h-6 w-20 animate-pulse rounded-full bg-slate-100"></div>
+            </div>
+            }
+        </div>
+        } @else if (jobs().length === 0) {
+        <!-- Empty State -->
+        <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+            <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-width="1.7" d="M8 4h8l4 4v12H4V4h4Zm7 0v5h5M8 13h8M8 17h5" />
+                </svg>
+            </div>
+
+            <h4 class="text-sm font-semibold text-slate-900">
+                {{ hasActiveQuery() ? 'No matching jobs found' : 'No jobs created yet' }}
+            </h4>
+
+            <p class="mt-1 max-w-sm text-xs text-slate-500">
+                @if (hasActiveQuery()) {
+                No jobs matched "{{ searchControl.value }}". Try adjusting or clearing your search query.
+                } @else {
+                Get started by creating your first job entry and uploading its supporting documents.
+                }
+            </p>
+
+            @if (hasActiveQuery()) {
+            <button type="button" (click)="clearSearch()"
+                class="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+                Clear Search
+            </button>
+            } @else {
+            <a routerLink="/jobs/new"
+                class="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
+                Create New Job
+            </a>
+            }
+        </div>
+        } @else {
+        <!-- Jobs Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+                <thead>
+                    <tr
+                        class="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <th class="px-5 py-3.5 md:px-6">Job Number</th>
+                        <th class="px-5 py-3.5 md:px-6">Party Name</th>
+                        <th class="px-5 py-3.5 md:px-6">Documents</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    @for (job of jobs(); track job.id) {
+                    <tr class="transition hover:bg-slate-50/80">
+                        <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900 md:px-6">
+                            <a [routerLink]="['/jobs', job.id]"
+                                class="inline-flex items-center gap-1 font-semibold underline underline-offset-2 text-blue-600 transition hover:text-blue-700">
+                                {{ job.jobNo }}
+                            </a>
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-700 md:px-6">
+                            {{ job.partyName }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-5 py-4 md:px-6">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-width="1.8" d="M8 4h8l4 4v12H4V4h4Zm7 0v5h5" />
+                                </svg>
+                                {{ job.totalDocuments }} {{ job.totalDocuments === 1 ? 'file' : 'files' }}
+                            </span>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+</div>

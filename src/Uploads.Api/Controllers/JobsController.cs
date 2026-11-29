@@ -16,6 +16,13 @@ namespace Uploads.Api.Controllers
             _jobs = jobService;
         }
 
+        [HttpGet("all-jobs")]
+        public async Task<IActionResult> GetAll([FromQuery] JobQueryParameters query, CancellationToken ct)
+        {
+            var result = await _jobs.GetAllJobsAsync(query, ct);
+            return Ok(result);
+        }
+
         [HttpPost]
         [ProducesResponseType(typeof(CreateJobResponseDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

@@ -7,7 +7,7 @@ export const routes: Routes = [
         redirectTo: 'jobs/new',
     },
     {
-        path: 'jobs/new',
+        path: 'jobs',
         loadChildren: () => 
             import('./features/jobs/jobs.routes')
                 .then(x=>x.JOBS_ROUTES),

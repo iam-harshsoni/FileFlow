@@ -46,8 +46,8 @@ public class DocumentUploadService : IDocumentUploadService
 
     public async Task<UploadSessionResponse> StartAsync(Guid documentId, CancellationToken ct)
     {
-        var doc = await GetOwnedAsync(documentId, ct);
-        var blockSize = _blobOptions.BlockSizeBytes;
+        var doc        = await GetOwnedAsync(documentId, ct);
+        var blockSize  = _blobOptions.BlockSizeBytes;
         var blockCount = BlockMath.BlockCount(doc.SizeBytes, blockSize);
 
         // Crash happened after upload finished. Nothing to do for the client.
