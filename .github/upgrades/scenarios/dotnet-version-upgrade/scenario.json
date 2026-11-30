@@ -3,11 +3,12 @@
   "operationId": "1ff113b1-b935-46df-99be-e65b451888c6",
   "description": "Upgrade .NET projects to newer .NET versions, including guidance on current release status, support lifecycle (LTS/STS), and recommended upgrade targets.",
   "startTime": "2026-11-30T15:13:45.6469605Z",
-  "lastUpdateTime": "2026-11-30T15:42:41.4342608Z",
+  "lastUpdateTime": "2026-11-30T15:44:07.7036392Z",
   "properties": {
     "taskStates": {
       "02-upgrade-projects": "InProgress",
-      "02.01-core": "Completed"
+      "02.01-core": "Completed",
+      "02.02-infrastructure": "Completed"
     }
   },
   "folderPath": ""
