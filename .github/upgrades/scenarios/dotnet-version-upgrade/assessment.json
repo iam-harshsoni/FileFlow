@@ -1,0 +1,1276 @@
+{
+  "settings": {
+    "components": {
+      "code": true,
+      "binaries": false
+    },
+    "targetId": "net11.0",
+    "targetDisplayName": ".NETCoreApp,Version=v11.0"
+  },
+  "analysisStartTime": "2026-11-30T15:14:07.2335795Z",
+  "analysisEndTime": "2026-11-30T15:14:08.0676661Z",
+  "privacyModeHelpUrl": "https://go.microsoft.com/fwlink/?linkid=2270980",
+  "stats": {
+    "summary": {
+      "projects": 3,
+      "issues": 5,
+      "incidents": 37,
+      "effort": 37
+    },
+    "charts": {
+      "severity": {
+        "Mandatory": 5,
+        "Optional": 0,
+        "Potential": 32,
+        "Information": 0
+      },
+      "category": {
+        "Project": 3,
+        "Api": 33,
+        "NuGet": 1
+      }
+    }
+  },
+  "projects": [
+    {
+      "path": "Uploads.Api.csproj",
+      "startingProject": true,
+      "issues": 4,
+      "storyPoints": 6,
+      "properties": {
+        "appName": "Uploads.Api",
+        "projectKind": "AspNetCore",
+        "frameworks": [
+          "net10.0"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ],
+        "isSdkStyle": true,
+        "isTestProject": false,
+        "numberOfFiles": 12,
+        "numberOfCodeFiles": 10,
+        "linesTotal": 485,
+        "linesOfCode": 409,
+        "totalApiScanned": 1270,
+        "minLinesOfCodeToChange": 4,
+        "maxLinesOfCodeToChange": 4
+      },
+      "ruleInstances": [
+        {
+          "incidentId": "d5ece9e6-3cfc-472b-b81e-05edc05bfc32",
+          "ruleId": "NuGet.0002",
+          "projectPath": "Uploads.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Microsoft.AspNetCore.OpenApi, 10.0.13\n\nRecommendation:\n\nRemove Microsoft.AspNetCore.OpenApi, and replace with new package Microsoft.AspNetCore.OpenApi 10.0.15",
+              "protected": "Microsoft.AspNetCore.OpenApi, 10.0.13\n\nRecommendation:\n\nRemove Microsoft.AspNetCore.OpenApi, and replace with new package Microsoft.AspNetCore.OpenApi 10.0.15"
+            },
+            "kind": "File",
+            "path": "Uploads.Api.csproj",
+            "snippet": "Microsoft.AspNetCore.OpenApi, 10.0.13\n\nRecommendation:\n\nRemove Microsoft.AspNetCore.OpenApi, and replace with new package Microsoft.AspNetCore.OpenApi 10.0.15",
+            "protectedSnippet": "Microsoft.AspNetCore.OpenApi, 10.0.13\n\nRecommendation:\n\nRemove Microsoft.AspNetCore.OpenApi, and replace with new package Microsoft.AspNetCore.OpenApi 10.0.15",
+            "label": "Microsoft.AspNetCore.OpenApi 10.0.13",
+            "properties": {
+              "PackageId": "Microsoft.AspNetCore.OpenApi",
+              "PackageVersion": "10.0.13",
+              "PackageNewVersion": "10.0.15",
+              "PackageReplacements": null
+            }
+          }
+        },
+        {
+          "incidentId": "207eaac3-2e8a-40bc-8dd0-d7a4b8c6f3c4",
+          "ruleId": "Project.0002",
+          "projectPath": "Uploads.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Current target framework: net10.0\nRecommended target framework: net11.0",
+              "protected": "Current target framework: net10.0\nRecommended target framework: net11.0"
+            },
+            "kind": "File",
+            "path": "Uploads.Api.csproj",
+            "snippet": "Current target framework: net10.0\nRecommended target framework: net11.0",
+            "protectedSnippet": "Current target framework: net10.0\nRecommended target framework: net11.0",
+            "properties": {
+              "CurrentTargetFramework": "net10.0",
+              "RecommendedTargetFramework": "net11.0"
+            }
+          }
+        },
+        {
+          "incidentId": "11826198-d314-4663-b161-ba7eadb33ab5",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: Exception diagnostics are suppressed when IExceptionHandler.TryHandleAsync returns true ",
+          "projectPath": "Uploads.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "IExceptionHandler",
+              "protected": "T:Microsoft.AspNetCore.Diagnostics.IExceptionHandler"
+            },
+            "kind": "File",
+            "path": "Middleware\\GlobalExceptionHandler.cs",
+            "snippet": "IExceptionHandler",
+            "protectedSnippet": "T:Microsoft.AspNetCore.Diagnostics.IExceptionHandler",
+            "label": "T:Microsoft.AspNetCore.Diagnostics.IExceptionHandler",
+            "properties": {
+              "CharCount": "1023"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/aspnet-core/10/exception-handler-diagnostics-suppressed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 6,
+            "column": 79
+          }
+        },
+        {
+          "incidentId": "057c1f59-2e94-4c3a-be14-5d9d88074f04",
+          "ruleId": "Api.0001",
+          "description": "Breaking change: DynamicallyAccessedMembers annotation removed from trim-unsafe configuration APIs ",
+          "projectPath": "Uploads.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var workers = config.GetSection(WorkerOptions.SectionName).Get\u003CWorkerOptions\u003E() ?? new WorkerOptions();",
+              "protected": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)"
+            },
+            "kind": "File",
+            "path": "Extensions\\ServiceCollectionExtensions.cs",
+            "snippet": "var workers = config.GetSection(WorkerOptions.SectionName).Get\u003CWorkerOptions\u003E() ?? new WorkerOptions();",
+            "protectedSnippet": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)",
+            "label": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)",
+            "properties": {
+              "CharCount": "3534"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/extensions/10.0/dynamically-accessed-members-configuration.md",
+                "isCustom": false
+              }
+            ],
+            "line": 60,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "86c1f021-8410-4b0e-9cb6-5878849c11f0",
+          "ruleId": "Api.0001",
+          "description": "Breaking change: DynamicallyAccessedMembers annotation removed from trim-unsafe configuration APIs ",
+          "projectPath": "Uploads.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var origins = config.GetSection(\u0022AllowedOrigins\u0022).Get\u003Cstring?[]\u003E() ?? [];",
+              "protected": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)"
+            },
+            "kind": "File",
+            "path": "Extensions\\ServiceCollectionExtensions.cs",
+            "snippet": "var origins = config.GetSection(\u0022AllowedOrigins\u0022).Get\u003Cstring?[]\u003E() ?? [];",
+            "protectedSnippet": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)",
+            "label": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)",
+            "properties": {
+              "CharCount": "3534"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/extensions/10.0/dynamically-accessed-members-configuration.md",
+                "isCustom": false
+              }
+            ],
+            "line": 13,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "7022283c-9c8b-424c-9faf-8e54aa096585",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: Exception diagnostics are suppressed when IExceptionHandler.TryHandleAsync returns true ",
+          "projectPath": "Uploads.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "app.UseExceptionHandler();",
+              "protected": "M:Microsoft.AspNetCore.Builder.ExceptionHandlerExtensions.UseExceptionHandler(Microsoft.AspNetCore.Builder.IApplicationBuilder)"
+            },
+            "kind": "File",
+            "path": "Program.cs",
+            "snippet": "app.UseExceptionHandler();",
+            "protectedSnippet": "M:Microsoft.AspNetCore.Builder.ExceptionHandlerExtensions.UseExceptionHandler(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+            "label": "M:Microsoft.AspNetCore.Builder.ExceptionHandlerExtensions.UseExceptionHandler(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+            "properties": {
+              "CharCount": "2763"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/aspnet-core/10/exception-handler-diagnostics-suppressed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 62,
+            "column": 0
+          }
+        }
+      ],
+      "features": []
+    },
+    {
+      "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+      "startingProject": true,
+      "issues": 2,
+      "storyPoints": 13,
+      "properties": {
+        "appName": "Uploads.Core",
+        "projectKind": "ClassLibrary",
+        "frameworks": [
+          "net10.0"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ],
+        "isSdkStyle": true,
+        "isTestProject": false,
+        "numberOfFiles": 30,
+        "numberOfCodeFiles": 30,
+        "linesTotal": 479,
+        "linesOfCode": 479,
+        "totalApiScanned": 1009,
+        "minLinesOfCodeToChange": 12,
+        "maxLinesOfCodeToChange": 12
+      },
+      "ruleInstances": [
+        {
+          "incidentId": "b9d2873d-c27e-4551-ac39-1ac6a45d07e7",
+          "ruleId": "Project.0002",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Current target framework: net10.0\nRecommended target framework: net11.0",
+              "protected": "Current target framework: net10.0\nRecommended target framework: net11.0"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+            "snippet": "Current target framework: net10.0\nRecommended target framework: net11.0",
+            "protectedSnippet": "Current target framework: net10.0\nRecommended target framework: net11.0",
+            "properties": {
+              "CurrentTargetFramework": "net10.0",
+              "RecommendedTargetFramework": "net11.0"
+            }
+          }
+        },
+        {
+          "incidentId": "ea4c82a1-a11f-4b63-8496-4217df8fc3da",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 8,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "46b28a66-ec98-41c4-9f04-68f116c2648e",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Uri Url",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "Uri Url",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 8,
+            "column": 26
+          }
+        },
+        {
+          "incidentId": "d6432552-08c9-43ba-8466-ebd0743e35a2",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Uri Url",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "Uri Url",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 8,
+            "column": 26
+          }
+        },
+        {
+          "incidentId": "6b7d7108-0278-41bd-8915-c18e8aefeb80",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Uri Url",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "Uri Url",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 8,
+            "column": 26
+          }
+        },
+        {
+          "incidentId": "da419cc3-1192-4816-8ce5-6c513f98009d",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 8,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "d30b6c79-9992-48fb-9dd7-46c80bdaec35",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "public record DownloadSas(Uri Url, DateTime ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 8,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "b18aaf6a-8800-4578-975b-717a0bba5011",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "public record UploadSas(Uri Url, DateTime ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "public record UploadSas(Uri Url, DateTime ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 2,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "7d55d593-1d70-4b4c-ac95-2469924e1bc4",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Uri Url",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "Uri Url",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 2,
+            "column": 24
+          }
+        },
+        {
+          "incidentId": "5efa691b-8790-49d2-b096-4130013490ca",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Uri Url",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "Uri Url",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 2,
+            "column": 24
+          }
+        },
+        {
+          "incidentId": "25ed7efb-b6d4-45a5-b4b6-3eb521e23896",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Uri Url",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "Uri Url",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 2,
+            "column": 24
+          }
+        },
+        {
+          "incidentId": "6b853459-de6f-4dc8-b931-f5750e10bc69",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "public record UploadSas(Uri Url, DateTime ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "public record UploadSas(Uri Url, DateTime ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 2,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "cebf0b28-8687-49e2-b734-7fae3e7b3b99",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Uploads.Core.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "public record UploadSas(Uri Url, DateTime ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Core\\Interfaces\\IBlobStorage.cs",
+            "snippet": "public record UploadSas(Uri Url, DateTime ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "1680"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 2,
+            "column": 0
+          }
+        }
+      ],
+      "features": []
+    },
+    {
+      "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+      "startingProject": true,
+      "issues": 3,
+      "storyPoints": 18,
+      "properties": {
+        "appName": "Uploads.Infrastructure",
+        "projectKind": "ClassLibrary",
+        "frameworks": [
+          "net10.0"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ],
+        "isSdkStyle": true,
+        "isTestProject": false,
+        "numberOfFiles": 28,
+        "numberOfCodeFiles": 28,
+        "linesTotal": 2587,
+        "linesOfCode": 2587,
+        "totalApiScanned": 3007,
+        "minLinesOfCodeToChange": 17,
+        "maxLinesOfCodeToChange": 17
+      },
+      "ruleInstances": [
+        {
+          "incidentId": "459d9e92-7162-49da-90ff-a353fe84c654",
+          "ruleId": "Project.0002",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Current target framework: net10.0\nRecommended target framework: net11.0",
+              "protected": "Current target framework: net10.0\nRecommended target framework: net11.0"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+            "snippet": "Current target framework: net10.0\nRecommended target framework: net11.0",
+            "protectedSnippet": "Current target framework: net10.0\nRecommended target framework: net11.0",
+            "properties": {
+              "CurrentTargetFramework": "net10.0",
+              "RecommendedTargetFramework": "net11.0"
+            }
+          }
+        },
+        {
+          "incidentId": "28dff8da-750f-4b83-8f68-c13f9b4ed941",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "url = blob.GenerateSasUri(sas);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "url = blob.GenerateSasUri(sas);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 278,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "a022dfef-7e3d-41c7-b455-c8c71273b981",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 270,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "c81c788d-3d10-41de-a9e5-bdc15eb543ed",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 270,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "4144fa54-e052-499a-a89e-5d58579bc04e",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var copy = await target.StartCopyFromUriAsync(\r\n            source.Uri,\r\n            new BlobCopyFromUriOptions\r\n            {\r\n                SourceConditions = new BlobRequestConditions { IfMatch = new ETag(sourceETag) }\r\n            },\r\n            ct);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "var copy = await target.StartCopyFromUriAsync(\r\n            source.Uri,\r\n            new BlobCopyFromUriOptions\r\n            {\r\n                SourceConditions = new BlobRequestConditions { IfMatch = new ETag(sourceETag) }\r\n            },\r\n            ct);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 213,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "9f759218-74ce-4bf5-b3ff-2772d5cc31b5",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "url = blob.GenerateSasUri(sas);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "url = blob.GenerateSasUri(sas);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 119,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "b9c25a61-deba-430c-9fa1-5a8aff2b5efb",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 112,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "15c0bcca-a6ac-4de2-9f5c-19da49aaeaa6",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "url = new BlobUriBuilder(blob.Uri)\r\n            {\r\n                Sas = sas.ToSasQueryParameters(key, _service.AccountName)\r\n            }.ToUri();",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 112,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "24c6c8da-c219-4c0e-a687-d397ef68c050",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 39,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "2a237b28-7447-46e9-8392-686a79999bbb",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+              "protected": "M:System.Uri.#ctor(System.String)"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+            "protectedSnippet": "M:System.Uri.#ctor(System.String)",
+            "label": "M:System.Uri.#ctor(System.String)",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 39,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "dcc42f3d-0823-4f78-9e15-e8268f2aef38",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 39,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "dd3e0056-f66b-43c1-a241-853865915fde",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+              "protected": "M:System.Uri.#ctor(System.String)"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Storage\\AzureBlobStorage.cs",
+            "snippet": "_service = new BlobServiceClient(new Uri(_options.AccountUrl!), new DefaultAzureCredential());",
+            "protectedSnippet": "M:System.Uri.#ctor(System.String)",
+            "label": "M:System.Uri.#ctor(System.String)",
+            "properties": {
+              "CharCount": "10871"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 39,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "68bea97e-16ea-4382-aa6f-5fea3bc3420d",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "return new DocumentViewResponseDto\r\n            {\r\n                Url = sas.Url.ToString(),\r\n                ExpiresAt = sas.ExpiresAtUtc\r\n            };",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Services\\JobService.cs",
+            "snippet": "return new DocumentViewResponseDto\r\n            {\r\n                Url = sas.Url.ToString(),\r\n                ExpiresAt = sas.ExpiresAtUtc\r\n            };",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "11649"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 263,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "6ee5e125-7055-4808-8a9e-1d8797e3d934",
+          "ruleId": "Api.0002",
+          "description": "Breaking change: New TimeSpan.From*() overloads that take integers ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var sas = await _blobStorage.CreateDownloadSasAsync(\r\n                BlobArea.Clean,\r\n                document.BlobName,\r\n                TimeSpan.FromMinutes(5),\r\n                ct);",
+              "protected": "M:System.TimeSpan.FromMinutes(System.Int64)"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Services\\JobService.cs",
+            "snippet": "var sas = await _blobStorage.CreateDownloadSasAsync(\r\n                BlobArea.Clean,\r\n                document.BlobName,\r\n                TimeSpan.FromMinutes(5),\r\n                ct);",
+            "protectedSnippet": "M:System.TimeSpan.FromMinutes(System.Int64)",
+            "label": "M:System.TimeSpan.FromMinutes(System.Int64)",
+            "properties": {
+              "CharCount": "11649"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/core-libraries/9.0/timespan-from-overloads.md",
+                "isCustom": false
+              }
+            ],
+            "line": 257,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "bf18dab3-d492-4c85-9a4f-3fc8530e3c70",
+          "ruleId": "Api.0002",
+          "description": "Breaking change: New TimeSpan.From*() overloads that take integers ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "if (age \u003E TimeSpan.FromHours(_cleanup.QuarantineRetentionHours))\r\n        {\r\n            throw BusinessRuleException.Conflict(\u0022Upload window has expired. Please upload the file again.\u0022);\r\n        }",
+              "protected": "M:System.TimeSpan.FromHours(System.Int32)"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Services\\DocumentUploadService.cs",
+            "snippet": "if (age \u003E TimeSpan.FromHours(_cleanup.QuarantineRetentionHours))\r\n        {\r\n            throw BusinessRuleException.Conflict(\u0022Upload window has expired. Please upload the file again.\u0022);\r\n        }",
+            "protectedSnippet": "M:System.TimeSpan.FromHours(System.Int32)",
+            "label": "M:System.TimeSpan.FromHours(System.Int32)",
+            "properties": {
+              "CharCount": "7275"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/core-libraries/9.0/timespan-from-overloads.md",
+                "isCustom": false
+              }
+            ],
+            "line": 186,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "a027fcaa-8f2d-4c5d-825d-1cd374c25476",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var result = new UploadSessionResponse(doc.Id,\r\n            DocumentStatus.Uploading,\r\n            sas.Url.ToString(),\r\n            sas.ExpiresAtUtc,\r\n            blockSize,\r\n            blockCount,\r\n            doneBlocks);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Services\\DocumentUploadService.cs",
+            "snippet": "var result = new UploadSessionResponse(doc.Id,\r\n            DocumentStatus.Uploading,\r\n            sas.Url.ToString(),\r\n            sas.ExpiresAtUtc,\r\n            blockSize,\r\n            blockCount,\r\n            doneBlocks);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "7275"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 77,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "fbad09de-e323-4660-87af-82ba8efcd7c2",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "return new DocumentViewResponseDto(sas.Url.ToString(), sas.ExpiresAtUtc);",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Services\\DocumentManagementService.cs",
+            "snippet": "return new DocumentViewResponseDto(sas.Url.ToString(), sas.ExpiresAtUtc);",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "3451"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 50,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "698c461d-ca09-418b-b6cc-6f709a2e7ec2",
+          "ruleId": "Api.0002",
+          "description": "Breaking change: New TimeSpan.From*() overloads that take integers ",
+          "projectPath": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Uploads.Infrastructure.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var sas = await _blobs.CreateDownloadSasAsync(BlobArea.Clean, doc.BlobName, TimeSpan.FromMinutes(5), ct);",
+              "protected": "M:System.TimeSpan.FromMinutes(System.Int64)"
+            },
+            "kind": "File",
+            "path": "D:\\Learnings\\Dotnet\\1.PracticeProjects\\FileUploadSystem\\src\\Uploads.Infrastructure\\Services\\DocumentManagementService.cs",
+            "snippet": "var sas = await _blobs.CreateDownloadSasAsync(BlobArea.Clean, doc.BlobName, TimeSpan.FromMinutes(5), ct);",
+            "protectedSnippet": "M:System.TimeSpan.FromMinutes(System.Int64)",
+            "label": "M:System.TimeSpan.FromMinutes(System.Int64)",
+            "properties": {
+              "CharCount": "3451"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/core-libraries/9.0/timespan-from-overloads.md",
+                "isCustom": false
+              }
+            ],
+            "line": 48,
+            "column": 8
+          }
+        }
+      ],
+      "features": []
+    }
+  ],
+  "rules": {
+    "Project.0002": {
+      "id": "Project.0002",
+      "isFeature": false,
+      "description": "Project\u0027s target framework(s) needs to be changed to the new target framework that you selected for this upgrade.\n\nDuring upgrade target framework will be adjusted to corresponding platform when applicable. In some cases project would result in multiple target frameworks after the upgrade if it was using features that now have their own platforms in modern .NET frameworks (windows, iOS, Android etc).",
+      "label": "Project\u0027s target framework(s) needs to be changed",
+      "severity": "Mandatory",
+      "effort": 1,
+      "links": [
+        {
+          "title": "Overview of porting from .NET Framework to .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2265227",
+          "isCustom": false
+        },
+        {
+          "title": ".NET project SDKs",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2265226",
+          "isCustom": false
+        }
+      ]
+    },
+    "Api.0003": {
+      "id": "Api.0003",
+      "isFeature": false,
+      "description": "API has a behavioral change in selected .NET version: code and binaries may behave differently at runtime without needing recompilation, but the new behavior might be undesirable and require updates.",
+      "label": "Behavioral change in selected .NET version",
+      "severity": "Potential",
+      "effort": 1
+    },
+    "Api.0002": {
+      "id": "Api.0002",
+      "isFeature": false,
+      "description": "API is source incompatible for selected .NET version: requires code changes to compile successfully when targeting a new version, such as removing obsolete APIs or changing method signatures.",
+      "label": "Source incompatible for selected .NET version",
+      "severity": "Potential",
+      "effort": 1,
+      "links": [
+        {
+          "title": "Breaking changes in .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2262679",
+          "isCustom": false
+        }
+      ]
+    },
+    "NuGet.0002": {
+      "id": "NuGet.0002",
+      "isFeature": false,
+      "description": "NuGet package upgrade is recommended for selected target framework.\n\nStandard .NET packages are recommended to have versions matching version of .NET that project targets.\n\nSome other packages also are known to work better for selected target frameworks.",
+      "label": "NuGet package upgrade is recommended",
+      "severity": "Potential",
+      "effort": 1,
+      "links": [
+        {
+          "url": "https://go.microsoft.com/fwlink/?linkid=2262530",
+          "isCustom": false
+        }
+      ]
+    },
+    "Api.0001": {
+      "id": "Api.0001",
+      "isFeature": false,
+      "description": "API is binary incompatible for selected .NET version: affects existing binaries, often requiring recompilation, because the API has changed in a way that prevents older binaries from loading or executing.",
+      "label": "Binary incompatible for selected .NET version",
+      "severity": "Mandatory",
+      "effort": 1,
+      "links": [
+        {
+          "title": "Breaking changes in .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2262679",
+          "isCustom": false
+        }
+      ]
+    }
+  }
+}
