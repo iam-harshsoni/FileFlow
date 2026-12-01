@@ -1,5 +1,4 @@
 using Uploads.Core.Extensions;
-using Xunit;
 
 namespace Uploads.Tests.Support;
 

@@ -69,34 +69,15 @@ public class DocumentManagementService : IDocumentManagementService
         }
 
         // Prevent deletion while upload or scanning is in progress.
-        if (doc.Status is not (
-            DocumentStatus.Clean or
-            DocumentStatus.Infected or
-            DocumentStatus.Failed or
-            DocumentStatus.Expired))
+        if (!DocumentStatuses.Final.Contains(doc.Status))
         {
             throw BusinessRuleException.BadRequest("Document cannot be deleted while it is being processed.");
         }
 
-        // Delete from quarantine if the blob exists.
-        var quarantineBlob = await _blobs.GetBlobInfoAsync(BlobArea.Quarantine, doc.BlobName, ct);
+        await _blobs.DeleteAsync(BlobArea.Quarantine, doc.BlobName, ct);
+        await _blobs.DeleteAsync(BlobArea.Clean, doc.BlobName, ct);
 
-        if (quarantineBlob is not null)
-        {
-            await _blobs.DeleteAsync(BlobArea.Quarantine, doc.BlobName, ct);
-        }
-
-        // Delete from clean storage if the blob exists.
-        var cleanBlob = await _blobs.GetBlobInfoAsync(BlobArea.Clean, doc.BlobName,ct);
-
-        if (cleanBlob is not null)
-        {
-            await _blobs.DeleteAsync(BlobArea.Clean, doc.BlobName,ct);
-        }
-
-        // Delete database record only after storage deletion succeeds.
         _db.JobDocuments.Remove(doc);
-
         await _db.SaveChangesAsync(ct);
     }
 }

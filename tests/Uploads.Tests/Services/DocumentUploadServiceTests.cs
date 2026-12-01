@@ -78,7 +78,7 @@ public class DocumentUploadServiceTests : IDisposable
 
     private void GivenExistingBlob(JobDocument doc, CommittedBlob? blob)
     {
-        _blobs.GetBlobInfoAsync(doc.BlobName, Arg.Any<CancellationToken>())
+        _blobs.GetBlobInfoAsync(BlobArea.Quarantine, doc.BlobName, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(blob));
     }
 

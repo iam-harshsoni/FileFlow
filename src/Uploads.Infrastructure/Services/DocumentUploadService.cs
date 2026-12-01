@@ -75,13 +75,8 @@ public class DocumentUploadService : IDocumentUploadService
             .Where(d => d.Id == doc.Id && d.Status == DocumentStatus.Pending)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, DocumentStatus.Uploading), ct);
 
-        var result = new UploadSessionResponse(doc.Id,
-            DocumentStatus.Uploading,
-            sas.Url.ToString(),
-            sas.ExpiresAtUtc,
-            blockSize,
-            blockCount,
-            doneBlocks);
+        var result = new UploadSessionResponse(
+            doc.Id, DocumentStatus.Uploading, sas.Url.ToString(), sas.ExpiresAtUtc, blockSize, blockCount, doneBlocks);
 
         return result;
     }
@@ -103,9 +98,8 @@ public class DocumentUploadService : IDocumentUploadService
         var uploaded = await _blobs.GetUploadedBlocksAsync(doc.BlobName, ct);
 
         var missing = Enumerable.Range(0, blockCount)
-            .Where(i => !uploaded.TryGetValue(i, out var size) ||
-                size != BlockMath.ExpectedBlockSize(doc.SizeBytes, blockSize, i))
-            .Count();
+            .Count(i => !uploaded.TryGetValue(i, out var size) ||
+                size != BlockMath.ExpectedBlockSize(doc.SizeBytes, blockSize, i));
 
         CommittedBlob? committed = null;
 
@@ -178,7 +172,7 @@ public class DocumentUploadService : IDocumentUploadService
 
     private void EnsureCanUpload(JobDocument doc)
     {
-        if (doc.Status is not (DocumentStatus.Pending or DocumentStatus.Uploading))
+        if (!DocumentStatuses.NotUploaded.Contains(doc.Status))
         {
             throw BusinessRuleException.Conflict($"This file is {doc.Status}. Please upload it again as a new file.");
         }

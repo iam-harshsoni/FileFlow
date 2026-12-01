@@ -13,16 +13,18 @@ using Uploads.Core.Uploads;
 
 namespace Uploads.Infrastructure.Storage;
 
+// Registered as a singleton: one Azure client, and the SAS signing key is cached.
 public class AzureBlobStorage : IBlobStorage
 {
     private readonly BlobServiceClient _service;
     private readonly BlobStorageOptions _options;
     private readonly TimeProvider _time;
-    private readonly bool _useIdentity;
-    private ILogger<AzureBlobStorage> _logger;
+    private readonly ILogger<AzureBlobStorage> _logger;
 
-    private UserDelegationKey? _delegationKey;
+    private readonly bool _useIdentity; // True in Azure (Managed Identity), false with a connection string (Azurite).
+
     private readonly SemaphoreSlim _keyLock = new(1, 1);
+    private UserDelegationKey? _delegationKey;
 
     public AzureBlobStorage(IOptions<BlobStorageOptions> options, TimeProvider time, ILogger<AzureBlobStorage> logger)
     {
@@ -45,27 +47,16 @@ public class AzureBlobStorage : IBlobStorage
     {
         try
         {
-            var containerNames = new List<string> { _options.QuarentineContainer, _options.CleanContainer };
-            foreach (var name in containerNames)
+            foreach (var area in new[] { BlobArea.Quarantine, BlobArea.Clean })
             {
-                await _service
-                    .GetBlobContainerClient(name)
-                    .CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: ct);
+                await Container(area).CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: ct);
             }
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (ex is RequestFailedException or HttpRequestException or AggregateException)
         {
-            throw;
+            _logger.LogError(ex, "Could not create the blob containers.");
+            throw new InvalidOperationException("Blob Storage is currently unavailable.", ex);
         }
-        catch (Exception ex) when (
-            ex is AggregateException ||
-            ex is RequestFailedException ||
-            ex is HttpRequestException)
-        {
-            _logger.LogError(ex, "Failed to initiallize Azure Blob Storage Containers");
-            throw new InvalidOperationException("Blob Storage is currently unavailable.");
-        }
-
     }
 
     public async Task EnsureCorsAsync(string[] allowedOrigins, CancellationToken ct)
@@ -87,24 +78,41 @@ public class AzureBlobStorage : IBlobStorage
         await _service.SetPropertiesAsync(props, ct);
     }
 
+    #region SAS links
     public async Task<UploadSas> CreateUploadSasAsync(string blobName, CancellationToken ct)
     {
-        var container = _service.GetBlobContainerClient(_options.QuarentineContainer);
+        var validity = TimeSpan.FromMinutes(_options.SasMinutes);
+        var (url, expiresAtUtc) = await CreateSasAsync(BlobArea.Quarantine, blobName, BlobSasPermissions.Write, validity, ct);
+
+        return new UploadSas(url, expiresAtUtc);
+    }
+
+    public async Task<DownloadSas> CreateDownloadSasAsync(BlobArea area, string blobName, TimeSpan validity, CancellationToken ct)
+    {
+        var (url, expiresAtUtc) = await CreateSasAsync(BlobArea.Quarantine, blobName, BlobSasPermissions.Read, validity, ct);
+
+        return new DownloadSas(url, expiresAtUtc);
+    }
+
+    private async Task<(Uri url, DateTime expiresAtUtc)> CreateSasAsync(BlobArea area, string blobName, BlobSasPermissions permissions, TimeSpan validity, CancellationToken ct)
+    {
+        var container = Container(BlobArea.Quarantine);
         var blob = container.GetBlobClient(blobName);
 
         var now = _time.GetUtcNow();
-        var expires = now.AddMinutes(_options.SasMinutes);
+        var expires = now.Add(validity);
 
         var sas = new BlobSasBuilder
         {
             BlobContainerName = container.Name,
             BlobName = blobName,
             Resource = "b",
-            StartsOn = now.AddMinutes(-5), // small clock skew allowance
+            StartsOn = now.AddMinutes(-5),
             ExpiresOn = expires,
+            // Azurite runs on http. Real Azure must use https only.
             Protocol = _useIdentity ? SasProtocol.Https : SasProtocol.HttpsAndHttp
         };
-        sas.SetPermissions(BlobSasPermissions.Write);  // write only
+        sas.SetPermissions(permissions);  // write only
 
         Uri url;
         if (_useIdentity)
@@ -120,9 +128,36 @@ public class AzureBlobStorage : IBlobStorage
             url = blob.GenerateSasUri(sas);
         }
 
-        return new UploadSas(url, expires.UtcDateTime);
+        return (url, expires.UtcDateTime);
     }
 
+    // Delegation key is cached. Asking Azure AD on every request would be slow.
+    private async Task<UserDelegationKey> GetDelegationKeyAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        var needUntil = now.AddMinutes(_options.SasMinutes + 5);
+        if (_delegationKey is not null && _delegationKey.SignedExpiresOn > needUntil)
+        {
+            return _delegationKey;
+        }
+
+        await _keyLock.WaitAsync(ct);
+        try
+        {
+            if (_delegationKey is null || _delegationKey.SignedExpiresOn <= needUntil)
+            {
+                return _delegationKey = (await _service.GetUserDelegationKeyAsync(now.AddMinutes(-5), now.AddHours(1), ct)).Value;
+            }
+
+            return _delegationKey;
+        }
+        finally
+        {
+            _keyLock.Release();
+        }
+    }
+    #endregion
+
+    #region Blocks
     public async Task<IReadOnlyDictionary<int, long>> GetUploadedBlocksAsync(string blobName, CancellationToken ct)
     {
         var result = new Dictionary<int, long>();
@@ -148,8 +183,7 @@ public class AzureBlobStorage : IBlobStorage
         return result;
     }
 
-    public async Task<CommittedBlob> CommitBlocksAsync(
-        string blobName, IReadOnlyList<int> blockIndexes, string contentType, CancellationToken ct)
+    public async Task<CommittedBlob> CommitBlocksAsync(string blobName, IReadOnlyList<int> blockIndexes, string contentType, CancellationToken ct)
     {
         var blob = QuarantineBlob(blobName);
 
@@ -164,7 +198,9 @@ public class AzureBlobStorage : IBlobStorage
         var props = (await blob.GetPropertiesAsync(cancellationToken: ct)).Value;
         return new CommittedBlob(props.ContentLength, props.ETag.ToString());
     }
+    #endregion
 
+    #region Blobs
     // old method, which gets modified below during BackgroundJobs Implementation
     /*public async Task<CommittedBlob?> GetBlobInfoAsync(string blobName, CancellationToken ct)
     {
@@ -178,20 +214,7 @@ public class AzureBlobStorage : IBlobStorage
             return null;
         }
     }*/
-
-    public Task<CommittedBlob?> GetBlobInfoAsync(string blobName, CancellationToken ct)
-    {
-        return GetBlobInfoAsync(BlobArea.Quarantine, blobName, ct);
-    }
-
-    private BlobContainerClient Container(BlobArea area)
-    {
-        return _service.GetBlobContainerClient(
-            area == BlobArea.Quarantine
-                ? _options.QuarentineContainer
-                : _options.CleanContainer);
-    }
-
+    
     public async Task<CommittedBlob?> GetBlobInfoAsync(BlobArea area, string blobName, CancellationToken ct)
     {
         try
@@ -203,6 +226,11 @@ public class AzureBlobStorage : IBlobStorage
         {
             return null;
         }
+    }
+
+    public Task<CommittedBlob?> GetBlobInfoAsync(string blobName, CancellationToken ct)
+    {
+        return GetBlobInfoAsync(BlobArea.Quarantine, blobName, ct);
     }
 
     public async Task CopyToCleanAsync(string blobName, string sourceETag, long expectedSize, CancellationToken ct)
@@ -228,7 +256,7 @@ public class AzureBlobStorage : IBlobStorage
         }
 
     }
-
+    
     public Task DeleteAsync(BlobArea area, string blobName, CancellationToken ct)
     {
         return Container(area).DeleteBlobIfExistsAsync(blobName, cancellationToken: ct);
@@ -243,71 +271,18 @@ public class AzureBlobStorage : IBlobStorage
                 .ToList();
         }
     }
+    #endregion
 
-    public async Task<DownloadSas> CreateDownloadSasAsync(BlobArea Area, string BlobName, TimeSpan Validity, CancellationToken ct)
+    #region Helpers
+    private BlobContainerClient Container(BlobArea area)
     {
-        var container = Container(Area);
-        var blob = container.GetBlobClient(BlobName);
-        var now = _time.GetUtcNow();
-        var expires = now.Add(Validity);
-
-        var sas = new BlobSasBuilder
-        {
-            BlobContainerName = container.Name,
-            BlobName = BlobName,
-            Resource = "b",
-            StartsOn = now.AddMinutes(-5),
-            ExpiresOn = expires,
-            Protocol = SasProtocol.HttpsAndHttp
-        };
-
-        sas.SetPermissions(BlobSasPermissions.Read);
-
-        Uri url;
-
-        if (_useIdentity)
-        {
-            var key = await GetDelegationKeyAsync(now, ct);
-            url = new BlobUriBuilder(blob.Uri)
-            {
-                Sas = sas.ToSasQueryParameters(key, _service.AccountName)
-            }.ToUri();
-
-        }
-        else
-        {
-            url = blob.GenerateSasUri(sas);
-        }
-
-        return new DownloadSas(url, expires.UtcDateTime);
+        var name = area == BlobArea.Quarantine ? _options.QuarentineContainer : _options.CleanContainer;
+        return _service.GetBlobContainerClient(name);
     }
 
     private BlockBlobClient QuarantineBlob(string blobName)
     {
-        return _service.GetBlobContainerClient(_options.QuarentineContainer).GetBlockBlobClient(blobName);
+        return Container(BlobArea.Quarantine).GetBlockBlobClient(blobName);
     }
-
-    // Delegation key is cached. Asking Azure AD on every request would be slow.
-    private async Task<UserDelegationKey> GetDelegationKeyAsync(DateTimeOffset now, CancellationToken ct)
-    {
-        var needUntil = now.AddMinutes(_options.SasMinutes + 5);
-        if (_delegationKey is not null && _delegationKey.SignedExpiresOn > needUntil)
-            return _delegationKey;
-
-        await _keyLock.WaitAsync(ct);
-        try
-        {
-            if (_delegationKey is not null && _delegationKey.SignedExpiresOn > needUntil)
-            {
-                return _delegationKey;
-            }
-
-            _delegationKey = (await _service.GetUserDelegationKeyAsync(now.AddMinutes(-5), now.AddHours(1), ct)).Value;
-            return _delegationKey;
-        }
-        finally
-        {
-            _keyLock.Release();
-        }
-    }
+    #endregion
 }

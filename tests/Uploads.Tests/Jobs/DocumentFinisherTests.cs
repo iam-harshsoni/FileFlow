@@ -5,7 +5,6 @@ using Uploads.Core.Interfaces;
 using Uploads.Infrastructure.Jobs;
 using Uploads.Infrastructure.Persistence;
 using Uploads.Tests.Support;
-using Xunit;
 
 namespace Uploads.Tests.Jobs;
 

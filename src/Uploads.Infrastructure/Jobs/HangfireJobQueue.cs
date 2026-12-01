@@ -18,7 +18,8 @@ public class HangfireJobQueue : IJobQueue
     // If the queue is down, the recovery sweep queues it again. So we only log.
     public void EnqueueVerify(Guid documentId)
     {
-        TryEnqueue(() => _client.Enqueue<VerifyJob>(j => j.RunAsync(documentId, CancellationToken.None)), "verify", documentId);
+        TryEnqueue("verify", documentId,
+            () => _client.Enqueue<VerifyJob>(j => j.RunAsync(documentId, CancellationToken.None)));
     }
 
     public void EnqueueScan(Guid documentId)
@@ -28,10 +29,11 @@ public class HangfireJobQueue : IJobQueue
 
     public void EnqueueNotify(Guid documentId)
     {
-        TryEnqueue(() => _client.Enqueue<NotifyJob>(j => j.RunAsync(documentId, CancellationToken.None)), "notify", documentId);
+        TryEnqueue("notify", documentId ,
+            () => _client.Enqueue<NotifyJob>(j => j.RunAsync(documentId, CancellationToken.None)));
     }
 
-    private void TryEnqueue(Action enqueue, string name, Guid id)
+    private void TryEnqueue(string name, Guid id, Action enqueue)
     {
         try
         {

@@ -14,16 +14,19 @@ namespace Uploads.Infrastructure
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
         {
             ArgumentException.ThrowIfNullOrEmpty(connectionString);
-            services.AddDbContext<UploadsDbContext>(o => o.UseNpgsql(connectionString));
 
+            services.AddDbContext<UploadsDbContext>(o => o.UseNpgsql(connectionString));
             services.AddSingleton(TimeProvider.System);
 
+            // Application services
             services.AddScoped<IJobService, JobService>();
             services.AddScoped<IDocumentUploadService, DocumentUploadService>();
             services.AddScoped<IDocumentManagementService, DocumentManagementService>();
-            services.AddScoped<IBlobStorage, AzureBlobStorage>();
 
-            // Workers
+            // Storage. Singleton: it keeps one Azure client and caches the SAS signing key.
+            services.AddSingleton<IBlobStorage, AzureBlobStorage>();
+
+            // Background Jobs
             services.AddSingleton<IJobQueue, HangfireJobQueue>();
             services.AddScoped<DocumentFinisher>();
             services.AddScoped<VerifyJob>();

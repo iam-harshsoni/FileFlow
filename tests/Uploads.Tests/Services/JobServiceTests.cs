@@ -1,10 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using NSubstitute;
 using Uploads.Core.Contracts.Jobs;
 using Uploads.Core.Enums;
-using Uploads.Core.Interfaces;
 using Uploads.Core.Options;
 using Uploads.Infrastructure.Persistence;
 using Uploads.Infrastructure.Services;
@@ -19,7 +17,6 @@ public class JobServiceTests : IDisposable
     private readonly UploadsDbContext _db;
     private readonly FakeCurrentUser _user = new("user-1");
     private readonly FakeTimeProvider _time = new(Seed.Now);
-    private readonly IBlobStorage _blobs = Substitute.For<IBlobStorage>();
     private readonly JobService _sut;
 
     public JobServiceTests()
@@ -33,7 +30,7 @@ public class JobServiceTests : IDisposable
             AllowedExtensions = [".pdf", ".png"]
         };
 
-        _sut = new JobService(_db, _user, _time, Options.Create(options), _blobs);
+        _sut = new JobService(_db, _user, _time, Options.Create(options));
     }
 
     public void Dispose()
@@ -160,6 +157,14 @@ public class JobServiceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("   ", "Acme")]
+    [InlineData("JOB-1", "   ")]
+    public async Task Create_BlankJobNoOrPartyName_ThrowsBadRequest(string jobNo, string party)
+    {
+        await Rule.ThrowsAsync(400, () => _sut.CreateAsync(Request(jobNo, party), CancellationToken.None));
+    }
+
+    [Theory]
     [InlineData("virus.exe")]
     [InlineData("readme")]            // no extension
     [InlineData("archive.pdf.exe")]   // only the last extension counts
@@ -275,7 +280,7 @@ public class JobServiceTests : IDisposable
         job.AddDocument(DocumentStatus.Pending, 200, Seed.NowUtc.AddHours(-1), fileName: "new.pdf");
         await _testDb.SaveAsync(job);
 
-        var result = await _sut.GetById(job.Id, CancellationToken.None);
+        var result = await _sut.GetByIdAsync(job.Id, CancellationToken.None);
 
         Assert.Equal("JOB-5", result.JobNo);
         Assert.Equal(new[] { "new.pdf", "old.pdf" }, result.Documents.Select(d => d.FileName));
@@ -289,13 +294,13 @@ public class JobServiceTests : IDisposable
         var job = Seed.NewJob("someone-else");
         await _testDb.SaveAsync(job);
 
-        await Rule.ThrowsAsync(404, () => _sut.GetById(job.Id, CancellationToken.None));
+        await Rule.ThrowsAsync(404, () => _sut.GetByIdAsync(job.Id, CancellationToken.None));
     }
 
     [Fact]
     public async Task GetById_UnknownJob_ThrowsNotFound()
     {
-        await Rule.ThrowsAsync(404, () => _sut.GetById(Guid.NewGuid(), CancellationToken.None));
+        await Rule.ThrowsAsync(404, () => _sut.GetByIdAsync(Guid.NewGuid(), CancellationToken.None));
     }
 
     // ---------- UpdateAsync ----------
@@ -356,64 +361,5 @@ public class JobServiceTests : IDisposable
 
         await using var db = _testDb.NewContext();
         Assert.Equal("Old Name", (await db.Jobs.SingleAsync()).PartyName);
-    }
-
-    // ---------- GetDocumentViewUrlAsync ----------
-
-    [Fact]
-    public async Task GetDocumentViewUrl_CleanDocument_ReturnsFiveMinuteDownloadSas()
-    {
-        var job = Seed.NewJob();
-        var doc = job.AddDocument(DocumentStatus.Clean);
-        await _testDb.SaveAsync(job);
-
-        var expires = Seed.NowUtc.AddMinutes(5);
-        _blobs.CreateDownloadSasAsync(BlobArea.Clean, doc.BlobName, TimeSpan.FromMinutes(5), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(new DownloadSas(new Uri("https://blob.test/download?sig=xyz"), expires)));
-
-        var result = await _sut.GetDocumentViewUrlAsync(job.Id, doc.Id, CancellationToken.None);
-
-        Assert.Equal("https://blob.test/download?sig=xyz", result.Url);
-        Assert.Equal(expires, result.ExpiresAt.UtcDateTime);
-    }
-
-    [Theory]
-    [InlineData(DocumentStatus.Pending)]
-    [InlineData(DocumentStatus.Uploading)]
-    [InlineData(DocumentStatus.Uploaded)]
-    [InlineData(DocumentStatus.Scanning)]
-    [InlineData(DocumentStatus.Infected)]
-    [InlineData(DocumentStatus.Failed)]
-    [InlineData(DocumentStatus.Expired)]
-    public async Task GetDocumentViewUrl_NotCleanDocument_ThrowsBadRequestAndCreatesNoSas(DocumentStatus status)
-    {
-        var job = Seed.NewJob();
-        var doc = job.AddDocument(status);
-        await _testDb.SaveAsync(job);
-
-        await Rule.ThrowsAsync(400, () => _sut.GetDocumentViewUrlAsync(job.Id, doc.Id, CancellationToken.None));
-
-        await _blobs.DidNotReceive().CreateDownloadSasAsync(
-            Arg.Any<BlobArea>(), Arg.Any<string>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task GetDocumentViewUrl_DocumentOfAnotherUser_ThrowsNotFound()
-    {
-        var job = Seed.NewJob("someone-else");
-        var doc = job.AddDocument(DocumentStatus.Clean);
-        await _testDb.SaveAsync(job);
-
-        await Rule.ThrowsAsync(404, () => _sut.GetDocumentViewUrlAsync(job.Id, doc.Id, CancellationToken.None));
-    }
-
-    [Fact]
-    public async Task GetDocumentViewUrl_DocumentFromDifferentJob_ThrowsNotFound()
-    {
-        var job = Seed.NewJob();
-        var doc = job.AddDocument(DocumentStatus.Clean);
-        await _testDb.SaveAsync(job);
-
-        await Rule.ThrowsAsync(404, () => _sut.GetDocumentViewUrlAsync(Guid.NewGuid(), doc.Id, CancellationToken.None));
     }
 }
